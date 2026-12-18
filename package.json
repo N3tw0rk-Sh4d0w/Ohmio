@@ -1,0 +1,26 @@
+{
+  "name": "diviseur",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Calculateur de pont diviseur de tension exact, hors-ligne, avec synthèse E-series et analyse des tolérances.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js",
+    "build": "node node_modules/vite/bin/vite.js build",
+    "preview": "node node_modules/vite/bin/vite.js preview",
+    "check": "node node_modules/svelte-check/bin/svelte-check --tsconfig ./tsconfig.json",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "test:watch": "node node_modules/vitest/vitest.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
