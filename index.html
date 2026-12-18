@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Calculateur exact de pont diviseur de tension : Vout, tolérances pire cas, charge, puissances et synthèse E-series. Hors-ligne, pour PC et mobile."
+    />
+    <meta id="theme-color" name="theme-color" content="#11151c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Diviseur" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>Diviseur — Pont diviseur de tension exact</title>
+    <script>
+      // Applique le thème avant le premier rendu pour éviter tout flash.
+      try {
+        var saved = localStorage.getItem('diviseur-theme');
+        var dark =
+          saved === 'dark' ||
+          (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        var meta = document.getElementById('theme-color');
+        if (meta) meta.setAttribute('content', dark ? '#11151c' : '#f2f5fb');
+      } catch (error) {
+        // préférences indisponibles : le thème sombre reste appliqué par défaut
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <p style="font-family: sans-serif; padding: 24px; text-align: center">
+        Diviseur nécessite JavaScript pour effectuer les calculs localement.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
