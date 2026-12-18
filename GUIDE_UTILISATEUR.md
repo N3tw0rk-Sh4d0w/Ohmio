@@ -1,12 +1,12 @@
 # Guide utilisateur — Ohmio
 
 Ce guide détaille **chaque entrée**, **chaque résultat**, les **cas d'utilisation** et le
-fonctionnement de l'application. Aucune connaissance avancée n'est nécessaire : les notions sont
+fonctionnement d'**Ohmio**. Aucune connaissance avancée n'est nécessaire : les notions sont
 expliquées au fur et à mesure.
 
 ## Sommaire
 
-1. [À qui s'adresse cet outil ?](#1-à-qui-sadresse-cet-outil-)
+1. [À qui s'adresse Ohmio ?](#1-à-qui-sadresse-ohmio-)
 2. [Prise en main de l'interface](#2-prise-en-main-de-linterface)
 3. [Onglet « Trouver R1 / R2 »](#3-onglet--trouver-r1--r2-)
 4. [Onglet « Calcul Vout »](#4-onglet--calcul-vout-)
@@ -18,13 +18,13 @@ expliquées au fur et à mesure.
 10. [Limites et bonnes pratiques](#10-limites-et-bonnes-pratiques)
 11. [Questions fréquentes](#11-questions-fréquentes)
 
-## 1. À qui s'adresse cet outil ?
+## 1. À qui s'adresse Ohmio ?
 
 À toute personne qui doit obtenir une tension plus basse à partir d'une tension d'entrée, avec
 deux résistances :
 
-- débutants en électronique qui veulent comprendre le choix des résistances et la signification
-  des tolérances ;
+- débutants en électronique qui utilisent Ohmio pour comprendre le choix des résistances et la
+  signification des tolérances ;
 - makers et étudiants (Arduino, ESP32, Raspberry Pi, capteurs, batteries) ;
 - électroniciens confirmés qui veulent vérifier rapidement un pont diviseur, sa plage pire cas et
   sa dissipation.
@@ -52,7 +52,7 @@ La barre supérieure contient :
 - **Thème** (soleil / lune) : bascule entre thème clair et thème sombre. Le thème suit par défaut
   la préférence du système ; le choix manuel est mémorisé.
 
-Le pied de page rappelle que les calculs sont exacts, que l'application fonctionne hors-ligne et
+Le pied de page rappelle que les calculs sont exacts, qu'Ohmio fonctionne hors-ligne et
 qu'elle est installable.
 
 ## 3. Onglet « Trouver R1 / R2 »
@@ -128,7 +128,7 @@ Couleurs des pastilles d'erreur nominale :
 - **orange** (`fair`) : erreur absolue > 0,5 %.
 
 **Paires proportionnelles** : sans charge, deux paires comme 1 kΩ / 2 kΩ et 10 kΩ / 20 kΩ donnent
-le même rapport et la même tension. L'application les regroupe pour ne pas répéter le même
+le même rapport et la même tension. Ohmio les regroupe pour ne pas répéter le même
 résultat ; la paire retenue est choisie dans la plage d'impédance demandée (ou la plus proche) afin
 de proposer des rapports variés.
 
@@ -146,7 +146,7 @@ de proposer des rapports variés.
 5. Cliquez sur **? Comprendre** si un terme n'est pas clair.
 6. Cliquez sur **Utiliser** sur la paire souhaitée : elle s'ouvre dans **Calcul Vout** avec toutes
    les informations détaillées (puissances, schéma, code couleur).
-7. Pour conserver la synthèse, cliquez sur **CSV** ; pour la retrouver dans l'application,
+7. Pour conserver la synthèse, cliquez sur **CSV** ; pour la retrouver dans Ohmio,
    utilisez **Utiliser** (l'entrée est ajoutée à l'historique).
 
 ## 4. Onglet « Calcul Vout »
@@ -251,9 +251,9 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 - Le contenu est encodé en base64 mais **pas chiffré** : toute personne disposant du lien peut le
   lire. Il ne contient que des paramètres de calcul, pas de données sensibles.
 - Ouvrir un lien partagé **remplace la configuration en cours** dans le navigateur.
-- Le lien pointe vers l'adresse où l'application est hébergée : il fonctionne chez le
-  destinataire si cette adresse est accessible (application déployée) ou s'il l'a déjà installée /
-  mise en cache hors-ligne. Un lien `localhost` ne fonctionne que sur votre propre machine.
+- Le lien pointe vers l'adresse où Ohmio est hébergé : il fonctionne chez le
+  destinataire si cette adresse est accessible (Ohmio déployé) ou s'il l'a déjà installé /
+  mis en cache hors-ligne. Un lien `localhost` ne fonctionne que sur votre propre machine.
 
 ### 5.3 Thème et précision
 
@@ -275,8 +275,8 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 
 - Sur ordinateur (Chrome/Edge) : icône d'installation dans la barre d'adresse.
 - Sur mobile : menu du navigateur → **Ajouter à l'écran d'accueil** (iOS Safari) ou **Installer
-  l'application** (Android Chrome).
-- Après le premier chargement, l'application fonctionne sans connexion. Les mises à jour sont
+  **Ohmio** (Android Chrome).
+- Après le premier chargement, Ohmio fonctionne sans connexion. Les mises à jour sont
   installées automatiquement à la visite suivante.
 - Le service worker nécessite HTTPS (ou `localhost` pour les tests).
 
@@ -401,7 +401,7 @@ G) avec l'unité (`V`, `Ω`, `A`, `W`).
   uniforme pour Monte-Carlo). En pratique, la tolérance inclut aussi la dérive en température, le
   vieillissement et l'auto-échauffement, non modélisés séparément.
 - **Puissance** : la puissance dissipée doit rester inférieure à la puissance nominale, avec une
-  marge (l'application alerte au-delà de 50 %). Pensez au déclassement en température.
+  marge (Ohmio alerte au-delà de 50 %). Pensez au déclassement en température.
 - **Fréquences élevées** : un pont diviseur résistif n'est pas compensé en fréquence ; les
   capacités parasites forment des filtres passe-bas. Utilisez plutôt une sonde atténuatrice
   compensée pour les signaux rapides.
@@ -428,16 +428,16 @@ C'est le cas favorable où la tension cible reste comprise entre `Vout min` et `
 avec le pire tirage de tolérances, la cible est atteinte. Sinon, la cible est hors plage.
 
 **Pourquoi deux paires 1k/2k et 10k/20k ne sont-elles pas toutes affichées ?**
-Sans charge, elles ont le même rapport et donnent la même tension : l'application regroupe les
+Sans charge, elles ont le même rapport et donnent la même tension : Ohmio regroupe les
 paires proportionnelles pour éviter les doublons et choisit celle adaptée à la plage d'impédance
 demandée.
 
-**L'application envoie-t-elle mes données quelque part ?**
+**Ohmio envoie-t-il mes données quelque part ?**
 Non. Tous les calculs, l'historique et les préférences restent dans votre navigateur. Le lien de
 partage encode lui-même l'état dans le fragment de l'URL.
 
-**Comment fonctionne l'application hors-ligne ?**
-Après le premier chargement (ou installation), un service worker met en cache l'application. Vous
+**Comment fonctionne Ohmio hors-ligne ?**
+Après le premier chargement (ou installation), un service worker met Ohmio en cache. Vous
 pouvez couper le réseau et recharger la page : tout continue de fonctionner. Les mises à jour
 sont prises en compte à la prochaine visite.
 

@@ -28,8 +28,8 @@ les séries normalisées CEI 60063.
 
 ### 1. Trouver R1 / R2 — synthèse inverse (onglet principal)
 
-À partir d'une tension d'entrée **VCC** et d'une tension de sortie **cible**, l'application
-recherche les meilleures paires de résistances normalisées **R1 / R2** :
+À partir d'une tension d'entrée **VCC** et d'une tension de sortie **cible**, Ohmio recherche
+les meilleures paires de résistances normalisées **R1 / R2** :
 
 - **Options avancées** repliables : à l'ouverture, seuls VCC, la cible et la série sont visibles.
   Les tolérances, la charge et les bornes d'impédance (avec leurs valeurs par défaut) restent
@@ -85,7 +85,7 @@ recherche les meilleures paires de résistances normalisées **R1 / R2** :
 - **Aide pédagogique** intégrée : formules, définitions, notation d'ingénieur, portée des
   estimations statistiques.
 - **PWA installable** : manifeste, icônes 192/512/maskable, service worker Workbox précachant
-  l'application pour un fonctionnement hors-ligne avec mise à jour automatique.
+  Ohmio pour un fonctionnement hors-ligne avec mise à jour automatique.
 - Export **CSV** uniquement (calcul détaillé et synthèse), sans dépendance externe.
 
 ### 4. Partage d'un calcul par lien
@@ -94,7 +94,7 @@ L'icône **maillons** (en haut à droite) copie un lien qui permet de **transmet
 configuration complète** ou de la retrouver sur un autre appareil. Le lien encode dans son
 fragment `#s=…` l'onglet actif, VCC, Rload, toutes les saisies des deux onglets (y compris les
 options avancées), le tri, le thème et la précision d'affichage. Aucune donnée n'est envoyée sur
-un serveur : à l'ouverture, l'application recharge la configuration et recalcule les résultats
+un serveur : à l'ouverture, Ohmio recharge la configuration et recalcule les résultats
 localement.
 
 **À quoi ça sert :**
@@ -113,8 +113,8 @@ localement.
 - le contenu est encodé en base64 mais **pas chiffré** : toute personne ayant le lien peut le
   lire (il ne contient que des paramètres de calcul) ;
 - ouvrir un lien partagé **remplace la configuration en cours** ;
-- pour le destinataire, l'application doit être accessible à l'adresse du lien (version déployée,
-  ou application déjà installée/cachée hors-ligne si le service worker est actif).
+- pour le destinataire, Ohmio doit être accessible à l'adresse du lien (version déployée,
+  ou Ohmio déjà installé/caché hors-ligne si le service worker est actif).
 
 ## Démarrage rapide
 
@@ -204,7 +204,7 @@ En résumé :
 ## PWA et fonctionnement hors-ligne
 
 - Le build génère `dist/manifest.webmanifest`, `dist/sw.js` et `dist/workbox-*.js` ; le service
-  worker précache l'application (HTML, JS, CSS, icônes, manifeste) et sert le tout hors-ligne.
+  worker précache Ohmio (HTML, JS, CSS, icônes, manifeste) et sert le tout hors-ligne.
 - Pour tester en local : `npm run build && npm run preview`, ouvrir `http://localhost:4173/`,
   laisser le service worker s'installer puis recharger hors-ligne (onglet Réseau → Hors-ligne).
 - Installation : sur PC (Chrome/Edge), icône d'installation dans la barre d'adresse ; sur mobile
