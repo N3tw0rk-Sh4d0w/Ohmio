@@ -1,4 +1,4 @@
-# Guide utilisateur — Diviseur
+# Guide utilisateur — Ohmio
 
 Ce guide détaille **chaque entrée**, **chaque résultat**, les **cas d'utilisation** et le
 fonctionnement de l'application. Aucune connaissance avancée n'est nécessaire : les notions sont

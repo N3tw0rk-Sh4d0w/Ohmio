@@ -87,7 +87,7 @@ function copyCalcState(source: CalcState): CalcState {
 
 function persistHistory(): void {
   try {
-    localStorage.setItem('diviseur-history', JSON.stringify(appState.history.slice(0, 30)));
+    localStorage.setItem('ohmio-history', JSON.stringify(appState.history.slice(0, 30)));
   } catch {
     // stockage indisponible : l'historique reste en mémoire
   }
@@ -97,7 +97,7 @@ export function loadHistory(): void {
   if (historyLoaded) return;
   historyLoaded = true;
   try {
-    const raw = localStorage.getItem('diviseur-history');
+    const raw = localStorage.getItem('ohmio-history') ?? localStorage.getItem('diviseur-history');
     if (!raw) return;
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return;

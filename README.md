@@ -1,15 +1,17 @@
-# Diviseur — calculateur exact de pont diviseur de tension
+# Ohmio — calculateur exact de pont diviseur de tension
 
-**Diviseur** est une application web progressive (**PWA**) pour **PC et mobile**, installable et
-utilisable **hors-ligne**, qui calcule un pont diviseur de tension avec une arithmétique
-rationnelle exacte (`BigInt`), puis ajoute ce que les calculateurs classiques n'affichent pas :
-bornes pire cas exactes, dispersion statistique, sensibilité aux tolérances séparées, charge
-réelle, puissances dissipées et synthèse inverse dans les séries normalisées CEI 60063.
+**Ohmio** — *le pont diviseur, en toute précision* — est une application web progressive
+(**PWA**) pour **PC et mobile**, installable et utilisable **hors-ligne**, qui calcule un pont
+diviseur de tension avec une arithmétique rationnelle exacte (`BigInt`), puis ajoute ce que les
+calculateurs classiques n'affichent pas : bornes pire cas exactes, dispersion statistique,
+sensibilité aux tolérances séparées, charge réelle, puissances dissipées et synthèse inverse dans
+les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
 - **Légèreté** : ~125 kB de JavaScript (~43 kB gzip) et ~29 kB de CSS (~6 kB gzip) au build.
 - **Fiabilité** : cœur de calcul en fractions exactes, 25 tests unitaires automatisés.
+- **Dépôt GitHub** : <https://github.com/N3tw0rk-Sh4d0w/Ohmio>.
 
 ## Sommaire
 
@@ -218,7 +220,7 @@ licence MIT est incluse et aucun secret n'est nécessaire.
 ```bash
 git init
 git add .
-git commit -m "Diviseur — calculateur exact de pont diviseur de tension (PWA Svelte)"
+git commit -m "Ohmio — calculateur exact de pont diviseur de tension (PWA Svelte)"
 git branch -M main
 git remote add origin https://github.com/<compte>/<depot>.git
 git push -u origin main

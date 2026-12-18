@@ -37,7 +37,7 @@ export function exportDividerCSV(
   rawInputs: { vcc: string; r1: string; r2: string; rload: string; tolR1: string; tolR2: string; tolVcc: string },
 ): void {
   const rows: Array<Array<string | number>> = [
-    ['Pont diviseur de tension — résultat exact'],
+    ['Ohmio — résultat exact du pont diviseur'],
     ['Date', new Date().toLocaleString('fr-FR')],
     ['VCC saisi', rawInputs.vcc, 'V'],
     ['R1 saisi', rawInputs.r1, 'Ω'],
@@ -67,7 +67,7 @@ export function exportDividerCSV(
     ['Puissance totale fournie', csvNumber(result.powerTotal), 'W'],
     ['Atténuation', result.attenuationDb.toFixed(4).replace('.', ','), 'dB'],
   ];
-  downloadCSV(`diviseur-calcul-${timestamp()}.csv`, rows);
+  downloadCSV(`ohmio-calcul-${timestamp()}.csv`, rows);
 }
 
 export function exportSynthesisCSV(
@@ -86,7 +86,7 @@ export function exportSynthesisCSV(
   },
 ): void {
   const rows: Array<Array<string | number>> = [
-    ['Synthèse pont diviseur — séries normalisées'],
+    ['Ohmio — synthèse de pont diviseur (séries normalisées)'],
     ['Date', new Date().toLocaleString('fr-FR')],
     ['VCC', meta.vcc, 'V'],
     ['Vout cible', meta.vout, 'V'],
@@ -132,5 +132,5 @@ export function exportSynthesisCSV(
     ]);
   });
 
-  downloadCSV(`diviseur-synthese-${timestamp()}.csv`, rows);
+  downloadCSV(`ohmio-synthese-${timestamp()}.csv`, rows);
 }

@@ -35,11 +35,11 @@
     if (shared) {
       showToast('Configuration partagée chargée depuis le lien.');
     } else {
-      const savedTheme = readStorage('diviseur-theme');
+      const savedTheme = readStorage('ohmio-theme') ?? readStorage('diviseur-theme');
       if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') {
         appState.theme = savedTheme as ThemePref;
       }
-      const savedPrecision = Number(readStorage('diviseur-precision'));
+      const savedPrecision = Number(readStorage('ohmio-precision') ?? readStorage('diviseur-precision'));
       if (PRECISIONS.includes(savedPrecision)) {
         appState.precision = savedPrecision;
       }
@@ -62,7 +62,7 @@
     };
 
     applyTheme();
-    writeStorage('diviseur-theme', pref);
+    writeStorage('ohmio-theme', pref);
 
     const onChange = (): void => {
       if (appState.theme === 'auto') applyTheme();
@@ -73,7 +73,7 @@
 
   $effect(() => {
     if (typeof window === 'undefined') return;
-    writeStorage('diviseur-precision', String(appState.precision));
+    writeStorage('ohmio-precision', String(appState.precision));
   });
 
   function toggleTheme(): void {
@@ -96,7 +96,7 @@
         </svg>
       </div>
       <div class="brand-text">
-        <h1>Diviseur</h1>
+        <h1>Ohmio</h1>
         <p>Pont diviseur · exact &amp; hors-ligne</p>
       </div>
     </div>

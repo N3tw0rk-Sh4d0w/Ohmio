@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Diviseur — pont diviseur de tension exact',
-        short_name: 'Diviseur',
+        name: 'Ohmio — calculateur exact de pont diviseur',
+        short_name: 'Ohmio',
         description:
           'Calculateur exact de pont diviseur : synthèse E-series, tolérances pire cas, charge, courants et puissances. Hors-ligne, PC et mobile.',
         lang: 'fr',
