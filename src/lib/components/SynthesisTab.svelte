@@ -24,6 +24,7 @@
   } from '../helpContent';
   import InfoTip from './InfoTip.svelte';
   import NumberField from './NumberField.svelte';
+  import SynthesisGuideModal from './SynthesisGuideModal.svelte';
 
   type SynthField =
     | 'vcc'
@@ -156,7 +157,7 @@
     return synthState.outcome && synthState.outcome.ok ? synthState.outcome.results : null;
   });
 
-  let glossaryOpen = $state(false);
+  let guideOpen = $state(false);
   let advancedOpen = $state(false);
 
   const advancedError = $derived(
@@ -433,11 +434,9 @@
         <button
           type="button"
           class="info-toggle"
-          class:active={glossaryOpen}
-          aria-expanded={glossaryOpen}
-          aria-controls="synthesis-glossary"
+          aria-haspopup="dialog"
           title={t('Que signifient Vout nominale, erreur nominale et écart pire cas ?')}
-          onclick={() => (glossaryOpen = !glossaryOpen)}
+          onclick={() => (guideOpen = true)}
         >
           <span class="info-mark" aria-hidden="true">?</span>
           <span>{t('Comprendre')}</span>
@@ -461,50 +460,6 @@
         {/if}
       </div>
     </div>
-
-    {#if glossaryOpen}
-      <div id="synthesis-glossary" class="glossary-panel">
-        <p class="glossary-title">{t('Guide de lecture des combinaisons')}</p>
-        <dl class="glossary-grid">
-          <div class="glossary-item">
-            <dt>{t('Vout nominale')}</dt>
-            <dd>
-              {t('Tension obtenue avec les valeurs centrales de VCC, R1 et R2, sans tenir compte des tolérances. La ligne « plage … » donne les bornes min et max exactes en pire cas.')}
-            </dd>
-          </div>
-          <div class="glossary-item">
-            <dt>{t('Erreur nominale')}</dt>
-            <dd>
-              {t('Écart en pourcentage entre Vout nominale et la tension cible : + si la sortie est au-dessus de la cible, − si elle est en dessous. Le nombre en volts est l’écart absolu correspondant.')}
-            </dd>
-          </div>
-          <div class="glossary-item">
-            <dt>{t('Écart pire cas')}</dt>
-            <dd>
-              {t('Dispersion maximale ± en % autour de Vout nominale lorsque VCC, R1 et R2 varient en même temps dans leurs tolérances. « Cible dans la plage » signifie que la cible reste atteinte même dans le pire cas ; « cible hors plage » signale le contraire.')}
-            </dd>
-          </div>
-          <div class="glossary-item">
-            <dt>{t('Classement')}</dt>
-            <dd>
-              {t('Écart pire cas classe les paires par dispersion minimale ; Précision nominale les classe par plus petite erreur sans tolérances. Le tri change l’ordre d’affichage, pas les valeurs calculées.')}
-            </dd>
-          </div>
-          <div class="glossary-item">
-            <dt>{t('Séries E et impédance')}</dt>
-            <dd>
-              {t('Les séries CEI 60063 (E6 à E96) limitent les valeurs normalisées disponibles. R totale = R1 + R2 sert à respecter la plage d’impédance demandée et à limiter le courant.')}
-            </dd>
-          </div>
-          <div class="glossary-item">
-            <dt>{t('Courant total et puissance totale')}</dt>
-            <dd>
-              {t('I total = VCC / (R1 + R2) traverse le pont ; P totale = VCC × I total est la puissance fournie par la source. À vérifier pour dimensionner les résistances et l’alimentation.')}
-            </dd>
-          </div>
-        </dl>
-      </div>
-    {/if}
 
     {#if results}
       <div class="result-count">
@@ -632,4 +587,8 @@
       </div>
     {/if}
   </section>
+
+  {#if guideOpen}
+    <SynthesisGuideModal onclose={() => (guideOpen = false)} />
+  {/if}
 </div>

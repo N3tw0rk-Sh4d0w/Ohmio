@@ -99,8 +99,11 @@ première utilisation.
 
 ### 3.2 Résultats : « Combinaisons proposées »
 
-Le bouton **? Comprendre** ouvre un panneau de lecture expliquant chaque terme (le même contenu
-est résumé ci-dessous).
+Le bouton **? Comprendre** ouvre une fenêtre de guide en avant-plan : chaque notion (Vout
+nominale, erreur nominale, écart pire cas, séries E, courant/puissance, classement) y est
+présentée sur une carte lisible, avec un exemple et une navigation par flèches **Précédent** /
+**Suivant** (ou les touches ← / →). Un clic sur le fond assombri, sur ✕ ou la touche Échap ferme
+le guide (le même contenu est résumé ci-dessous).
 
 Le menu **Trier par** propose :
 
@@ -151,7 +154,8 @@ de proposer des rapports variés.
    R de 1 kΩ à 100 kΩ.
 4. Lisez la première ligne : par exemple **R1 = 2 kΩ, R2 = 3,9 kΩ** pour une Vout nominale
    d'environ 3,305 V. La plage pire cas est affichée juste en dessous.
-5. Cliquez sur **? Comprendre** si un terme n'est pas clair.
+5. Cliquez sur **? Comprendre** si un terme n'est pas clair : le guide s'ouvre en avant-plan et
+   se parcourt avec **Suivant** / **Précédent**.
 6. Cliquez sur **Utiliser** sur la paire souhaitée : elle s'ouvre dans **Calcul Vout** avec toutes
    les informations détaillées (puissances, schéma, code couleur).
 7. Pour conserver la synthèse, cliquez sur **CSV** ; pour la retrouver dans Ohmio,

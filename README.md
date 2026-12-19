@@ -9,7 +9,7 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~180 kB de JavaScript (~60 kB gzip) et ~32 kB de CSS (~7 kB gzip) au build.
+- **Légèreté** : ~189 kB de JavaScript (~63 kB gzip) et ~35 kB de CSS (~7,4 kB gzip) au build.
 - **Fiabilité** : cœur de calcul en fractions exactes, 25 tests unitaires automatisés.
 - **Multilingue** : interface en **français et anglais** (détection du navigateur, bascule EN/FR,
   préférence mémorisée, nombres/dates/CSV localisés et langue incluse dans le lien de partage).
@@ -44,7 +44,8 @@ les meilleures paires de résistances normalisées **R1 / R2** :
   proposer des rapports variés et retenir la paire adaptée à la plage d'impédance demandée ;
 - affichage pour chaque paire : Vout nominale et sa **plage pire cas**, erreur nominale (en % et
   en volts), écart pire cas, cible contenue ou non dans la plage, courant total, puissance totale ;
-- panneau **« ? Comprendre »** expliquant chaque colonne et chaque critère de tri ;
+- guide **« ? Comprendre »** en fenêtre avant-plan, expliqué étape par étape avec de grands
+  caractères et une navigation par flèches, pour chaque colonne et chaque critère de tri ;
 - bouton **Utiliser** : charge la paire dans le calculateur détaillé et l'ajoute à l'historique ;
 - export **CSV** de la synthèse.
 
