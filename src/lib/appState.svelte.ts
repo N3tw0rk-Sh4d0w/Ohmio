@@ -1,3 +1,4 @@
+import { t } from './i18n.svelte';
 import type { SeriesName } from './series';
 import type { SynthesisSort } from './synthesis';
 
@@ -138,7 +139,7 @@ export function addHistory(entry: Omit<HistoryEntry, 'id' | 'createdAt'>): void 
 export function clearHistory(): void {
   appState.history = [];
   persistHistory();
-  showToast('Historique effacé.');
+  showToast(t('Historique effacé.'));
 }
 
 export function restoreHistory(entry: HistoryEntry): void {
@@ -151,7 +152,7 @@ export function restoreHistory(entry: HistoryEntry): void {
   appState.calc.tolVcc = entry.calc.tolVcc;
   appState.calc.powerRating = entry.calc.powerRating;
   appState.tab = 'calc';
-  showToast('Entrée de l’historique rechargée.');
+  showToast(t('Entrée de l’historique rechargée.'));
 }
 
 export function applyCandidate(params: {
@@ -178,7 +179,7 @@ export function applyCandidate(params: {
       calc: copyCalcState(appState.calc),
     });
   }
-  showToast('Paire R1/R2 chargée dans le calculateur.');
+  showToast(t('Paire R1/R2 chargée dans le calculateur.'));
 }
 
 export function saveCalcToHistory(title: string, subtitle: string): void {
@@ -189,7 +190,7 @@ export function saveCalcToHistory(title: string, subtitle: string): void {
     rload: appState.rload,
     calc: copyCalcState(appState.calc),
   });
-  showToast('Calcul enregistré dans l’historique.');
+  showToast(t('Calcul enregistré dans l’historique.'));
 }
 
 export function resetExample(): void {
@@ -201,5 +202,5 @@ export function resetExample(): void {
   appState.calc.tolR2 = '5';
   appState.calc.tolVcc = '0';
   appState.calc.powerRating = '0.25';
-  showToast('Exemple de référence rechargé.');
+  showToast(t('Exemple de référence rechargé.'));
 }

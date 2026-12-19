@@ -6,6 +6,7 @@ import {
   type Tab,
   type ThemePref,
 } from './appState.svelte';
+import { i18nState, isLocale, t, type Locale } from './i18n.svelte';
 import { SERIES_NAMES, type SeriesName } from './series';
 import type { SynthesisSort } from './synthesis';
 
@@ -15,6 +16,7 @@ interface SharePayload {
   v: 1;
   tab: Tab;
   theme?: ThemePref;
+  locale?: Locale;
   precision: number;
   vcc: string;
   rload: string;
@@ -42,6 +44,7 @@ export function buildShareUrl(): string {
     v: 1,
     tab: appState.tab,
     theme: appState.theme,
+    locale: i18nState.locale,
     precision: appState.precision,
     vcc: appState.vcc,
     rload: appState.rload,
@@ -74,6 +77,9 @@ export function applyShareFromLocation(): boolean {
     appState.rload = decoded.rload;
     if (decoded.theme === 'auto' || decoded.theme === 'light' || decoded.theme === 'dark') {
       appState.theme = decoded.theme;
+    }
+    if (isLocale(decoded.locale)) {
+      i18nState.locale = decoded.locale;
     }
     if (typeof decoded.precision === 'number' && PRECISIONS.includes(decoded.precision)) {
       appState.precision = decoded.precision;
@@ -113,7 +119,7 @@ export async function copyShareLink(): Promise<void> {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(url);
-      showToast('Lien de partage copié dans le presse-papiers.');
+      showToast(t('Lien de partage copié dans le presse-papiers.'));
       return;
     }
   } catch {
@@ -129,8 +135,8 @@ export async function copyShareLink(): Promise<void> {
     textarea.select();
     const ok = document.execCommand('copy');
     document.body.removeChild(textarea);
-    showToast(ok ? 'Lien de partage copié.' : 'Copie impossible : lien ajouté à la barre d’adresse.');
+    showToast(ok ? t('Lien de partage copié.') : t('Copie impossible : lien ajouté à la barre d’adresse.'));
   } catch {
-    showToast('Lien ajouté à la barre d’adresse.');
+    showToast(t('Lien ajouté à la barre d’adresse.'));
   }
 }

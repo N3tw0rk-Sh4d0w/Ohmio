@@ -9,8 +9,10 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~125 kB de JavaScript (~43 kB gzip) et ~29 kB de CSS (~6 kB gzip) au build.
+- **Légèreté** : ~170 kB de JavaScript (~58 kB gzip) et ~30 kB de CSS (~6,6 kB gzip) au build.
 - **Fiabilité** : cœur de calcul en fractions exactes, 25 tests unitaires automatisés.
+- **Multilingue** : interface en **français et anglais** (détection du navigateur, bascule EN/FR,
+  préférence mémorisée, nombres/dates/CSV localisés et langue incluse dans le lien de partage).
 - **Dépôt GitHub** : <https://github.com/N3tw0rk-Sh4d0w/Ohmio>.
 
 ## Sommaire
@@ -71,6 +73,14 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 
 ### 3. Confort, mobilité et PWA
 
+- **Interface bilingue français / anglais** : langue détectée depuis le navigateur au premier
+  lancement (français pour un navigateur francophone, anglais sinon), bouton **EN / FR** dans la
+  barre supérieure, préférence mémorisée localement, textes, modales, messages d'erreur, titres
+  CSV, dates et nombres localisés (virgule ou point décimal), attribut `<html lang>` mis à jour.
+  Le dictionnaire anglais est dans `src/lib/i18n.svelte.ts` (facile à étendre).
+- Identité visuelle **Ohmio** : marque de pont diviseur stylisée (R1/R2, nœud de sortie cyan et
+  piste technique sur fond bleu nuit), déclinée en favicon, icônes PWA 192/512/maskable/Apple et
+  icône d'en-tête.
 - Thème **clair** et thème **sombre** repensé (graphite doux, contraste élevé), avec préférence
   système et application avant premier rendu pour éviter tout flash.
 - Interface responsive : cartes de résultats sur mobile, tableau complet sur grand écran, champs
@@ -86,15 +96,16 @@ les meilleures paires de résistances normalisées **R1 / R2** :
   estimations statistiques.
 - **PWA installable** : manifeste, icônes 192/512/maskable, service worker Workbox précachant
   Ohmio pour un fonctionnement hors-ligne avec mise à jour automatique.
-- Export **CSV** uniquement (calcul détaillé et synthèse), sans dépendance externe.
+- Export **CSV** uniquement (calcul détaillé et synthèse), sans dépendance externe, avec
+  en-têtes, séparateur et décimales adaptés à la langue active.
 
 ### 4. Partage d'un calcul par lien
 
 L'icône **maillons** (en haut à droite) copie un lien qui permet de **transmettre une
 configuration complète** ou de la retrouver sur un autre appareil. Le lien encode dans son
 fragment `#s=…` l'onglet actif, VCC, Rload, toutes les saisies des deux onglets (y compris les
-options avancées), le tri, le thème et la précision d'affichage. Aucune donnée n'est envoyée sur
-un serveur : à l'ouverture, Ohmio recharge la configuration et recalcule les résultats
+options avancées), le tri, le thème, la langue et la précision d'affichage. Aucune donnée n'est
+envoyée sur un serveur : à l'ouverture, Ohmio recharge la configuration et recalcule les résultats
 localement.
 
 **À quoi ça sert :**
@@ -226,11 +237,32 @@ git remote add origin https://github.com/<compte>/<depot>.git
 git push -u origin main
 ```
 
-**Déploiement (GitHub Pages, Netlify, Vercel, etc.)** : publiez le contenu de `dist/` après
-`npm run build`. Le build par défaut est prévu pour la racine du domaine (`/`). Pour un
-déploiement dans un sous-dossier (`https://<compte>.github.io/<depot>/`), adaptez `base` dans
-`vite.config.ts` (ex. `base: '/<depot>/'`) ainsi que `start_url`, `scope` et les chemins d'icônes
-du manifeste dans le même fichier, puis reconstruisez.
+### Déployer pour tester avec des utilisateurs
+
+Le dépôt reste **agnostique de la plateforme** par défaut (build pour la racine `/`). Trois
+chemins simples, tous en **HTTPS** (obligatoire pour l'installation PWA et le service worker sur
+mobile, hors `localhost`) :
+
+1. **Netlify Drop / Cloudflare Pages (le plus rapide)** : lancer `npm run build`, puis glisser le
+   dossier `dist/` sur <https://app.netlify.com/drop> (ou importer le dépôt dans Cloudflare Pages
+   / Vercel avec `npm run build` et `dist` comme dossier de sortie). Une URL HTTPS est fournie
+   immédiatement : il suffit de l'envoyer aux testeurs.
+2. **GitHub Pages** : si le site est servi dans un sous-dossier
+   `https://<compte>.github.io/Ohmio/`, régler `base: '/Ohmio/'` dans `vite.config.ts`, ainsi que
+   `start_url`, `scope` et les chemins d'icônes du manifeste dans le même fichier, puis
+   reconstruire. Publier ensuite `dist/` (branche `gh-pages` ou action GitHub Pages). Pour un
+   domaine personnalisé ou `<compte>.github.io`, garder `base: '/'`.
+3. **Validation locale avant publication** : `npm run build && npm run preview` sert l'app sur
+   `http://localhost:4173/`. Sur PC, Chrome/Edge proposent l'installation et le hors-ligne
+   fonctionnent ; sur Android, le HTTPS (ou `localhost`) est nécessaire pour que le service
+   worker et l'installation PWA soient autorisés — un simple accès HTTP par l'IP locale du PC ne
+   suffit pas pour tester l'installation sur téléphone.
+
+Une fois l'URL HTTPS en ligne, partagez-la : chaque testeur peut utiliser Ohmio directement dans
+son navigateur ou l'installer via le navigateur (PC : icône d'installation dans la barre
+d'adresse ; Android/iOS : « Installer l'application » / « Ajouter à l'écran d'accueil »). Aucun
+`.exe` ni `.apk` n'est à distribuer. Le bouton **Partage** (maillons) permet aussi d'envoyer un
+lien contenant un calcul précis, langue et thème compris.
 
 ## Structure du projet
 
@@ -247,11 +279,12 @@ src/
     monteCarlo.ts             simulation statistique déterministe (loi uniforme)
     synthesis.ts              recherche inverse, classement, dédoublonnage
     colors.ts                 code couleur 4/5 anneaux
-    format.ts                 affichage français (virgule, signes)
-    export.ts                 export CSV (calcul et synthèse)
+    format.ts                 affichage localisé (virgule/point, signes)
+    i18n.svelte.ts            langue active (fr/en), traductions, formats locaux
+    export.ts                 export CSV localisé (calcul et synthèse)
     share.ts                  encodage/décodage du lien de partage
     appState.svelte.ts        état réactif partagé, historique local
-    components/               onglets, schéma SVG, champs, modales, code couleur
+    components/               onglets, Logo, schéma SVG, champs, modales, code couleur
 tests/                        tests Vitest du cœur de calcul
 public/                       favicon et icônes PWA
 ```

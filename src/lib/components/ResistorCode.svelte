@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resistorBands } from '../colors';
-  import { displaySI } from '../format';
+  import { displayNumber, displaySI } from '../format';
+  import { t } from '../i18n.svelte';
   import type { Rational } from '../rational';
 
   interface Props {
@@ -20,12 +21,27 @@
     return [];
   });
 
+  const colorName = (name: string): string => t(name);
+
+  const toleranceText = $derived.by(() => {
+    if (bands.tolerancePct === null) return t('Tolérance non spécifiée');
+    const decimals = Number.isInteger(bands.tolerancePct) ? 0 : 2;
+    const value = displayNumber(bands.tolerancePct, decimals);
+    return bands.toleranceStandard
+      ? `± ${value} %`
+      : t('± {value} % (hors standard)', { value });
+  });
+
   const bandLabel = $derived(
     bands.custom
-      ? `${label} : valeur hors code normalisé`
-      : `${label} : ${bands.bands.map((b) => b.name).join(', ')}${
-          bands.toleranceBand ? `, tolérance ${bands.toleranceBand.name}` : ''
-        }`,
+      ? t('{label} : valeur hors code normalisé', { label })
+      : t('{label} : {bands}', {
+          label,
+          bands: bands.bands.map((b) => colorName(b.name)).join(', '),
+        }) +
+          (bands.toleranceBand
+            ? t(', tolérance {color}', { color: colorName(bands.toleranceBand.name) })
+            : ''),
   );
 </script>
 
@@ -64,16 +80,15 @@
       {/if}
     </svg>
     <p class="band-names">
-      {bands.bands.map((b) => b.name.replace(/\s*\(.*\)$/, '')).join(' · ')}
-      {#if bands.toleranceBand} · {bands.toleranceBand.name.replace(/\s*\(.*\)$/, '')}{/if}
+      {bands.bands.map((b) => colorName(b.name)).join(' · ')}
+      {#if bands.toleranceBand} · {colorName(bands.toleranceBand.name)}{/if}
     </p>
     <p class="band-note">
-      {bands.bands.length + (bands.toleranceBand ? 1 : 0)} anneaux · {bands.toleranceText}
+      {t('{n} anneaux', { n: bands.bands.length + (bands.toleranceBand ? 1 : 0) })} · {toleranceText}
     </p>
   {:else}
     <div class="custom-note">
-      Valeur hors code couleur normalisé à 4 ou 5 anneaux (plus de 3 chiffres significatifs
-      exacts). Les valeurs E6 à E96 standard sont prises en charge.
+      {t('Valeur hors code couleur normalisé à 4 ou 5 anneaux (plus de 3 chiffres significatifs exacts). Les valeurs E6 à E96 standard sont prises en charge.')}
     </div>
   {/if}
 </div>

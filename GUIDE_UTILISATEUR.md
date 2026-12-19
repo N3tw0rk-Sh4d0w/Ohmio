@@ -48,7 +48,12 @@ La barre supérieure contient :
 - **Historique** (icône horloge) : liste des calculs enregistrés sur cet appareil, avec un badge
   indiquant leur nombre.
 - **Partage** (icône maillons) : copie dans le presse-papiers un lien encodant toute la
-  configuration active (onglet, saisies, tolérances, thème, précision).
+  configuration active (onglet, saisies, tolérances, thème, langue, précision).
+- **Langue** (bouton `EN` / `FR`) : bascule toute l'interface entre le français et l'anglais.
+  Le bouton affiche la langue vers laquelle on bascule (`EN` en français, `FR` en anglais).
+  La langue initiale est détectée depuis le navigateur (français pour un navigateur francophone,
+  anglais sinon), puis le choix est mémorisé localement. Les modales, messages d'erreur, dates,
+  nombres, en-têtes CSV et l'attribut `lang` de la page suivent la langue active.
 - **Thème** (soleil / lune) : bascule entre thème clair et thème sombre. Le thème suit par défaut
   la préférence du système ; le choix manuel est mémorisé.
 
@@ -231,9 +236,11 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 - L'icône **maillons** (en haut à droite) place le lien dans la barre d'adresse et le copie dans
   le presse-papiers.
 - Ce que le lien encode : onglet actif, VCC, Rload, toutes les saisies des deux onglets (R1, R2,
-  cible, série, tolérances, bornes d'impédance, puissance nominale), tri, thème et précision.
-- À l'ouverture dans un autre navigateur ou appareil : la configuration est rechargée, les
-  résultats sont recalculés localement et un message de confirmation s'affiche.
+  cible, série, tolérances, bornes d'impédance, puissance nominale), tri, thème, langue et
+  précision.
+- À l'ouverture dans un autre navigateur ou appareil : la configuration est rechargée, la langue
+  et le thème sont appliqués, les résultats sont recalculés localement et un message de
+  confirmation s'affiche.
 
 **Cas d'usage :**
 
@@ -255,11 +262,18 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   destinataire si cette adresse est accessible (Ohmio déployé) ou s'il l'a déjà installé /
   mis en cache hors-ligne. Un lien `localhost` ne fonctionne que sur votre propre machine.
 
-### 5.3 Thème et précision
+### 5.3 Langue, thème et précision
 
-- Le bouton thème alterne clair / sombre ; la préférence est mémorisée.
-- La précision (4 à 12 chiffres significatifs) s'applique à l'affichage des résultats et des
-  valeurs normalisées. Les calculs internes ne sont jamais arrondis.
+- **Langue** : Ohmio est disponible en **français** et en **anglais**. Le bouton `EN` / `FR`
+  de la barre supérieure change instantanément l'interface, les aides, les erreurs et les exports.
+  Au premier lancement, la langue suit celle du navigateur ; le choix est ensuite conservé sur
+  l'appareil et voyage dans le lien de partage.
+- **Nombres et dates** : en français, les décimales utilisent la virgule (`3,30508 V`) ; en
+  anglais, le point (`3.30508 V`). Les dates de l'historique et des exports suivent la locale
+  active.
+- **Thème** : le bouton thème alterne clair / sombre ; la préférence est mémorisée.
+- **Précision** : le réglage (4 à 12 chiffres significatifs) s'applique à l'affichage des
+  résultats et des valeurs normalisées. Les calculs internes ne sont jamais arrondis.
 
 ### 5.4 Export CSV
 
@@ -268,8 +282,9 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 - **Synthèse → CSV** : contexte (VCC, cible, série, charge, bornes, tolérances, tri) puis une
   ligne par paire : rang, R1, R2, R1+R2, Vout nominale, bornes pire cas, erreur nominale, écart
   pire cas, Rth, courant total, puissance totale.
-- Format : séparateur `;`, décimales à virgule, BOM UTF-8 (ouverture directe dans un tableur
-  français).
+- Format adapté à la langue active : en **français**, séparateur `;` et décimales à virgule ;
+  en **anglais**, séparateur `,` et décimales à point. Le fichier est encodé en UTF-8 avec BOM
+  pour une ouverture directe dans un tableur.
 
 ### 5.5 Installation PWA et hors-ligne
 
@@ -278,7 +293,15 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   **Ohmio** (Android Chrome).
 - Après le premier chargement, Ohmio fonctionne sans connexion. Les mises à jour sont
   installées automatiquement à la visite suivante.
-- Le service worker nécessite HTTPS (ou `localhost` pour les tests).
+- Le service worker nécessite HTTPS (ou `localhost` pour les tests). Sur un simple serveur HTTP
+  du réseau local (ex. `http://192.168.x.x:5173`), l'application s'affiche mais l'installation et
+  le hors-ligne ne sont pas autorisés par le navigateur.
+- **Aucun fichier `.apk` ni `.exe` n'est nécessaire** : l'installation PWA est proposée
+  directement par le navigateur (Chrome/Edge sur PC, Chrome sur Android, Safari sur iOS). Sur
+  Android, il faut donc une URL **HTTPS** (ou `localhost`) ; une fois sur cette adresse, choisir
+  « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+- Pour tester avec d'autres personnes, déployez le contenu de `dist/` sur un hébergement HTTPS
+  (Netlify Drop, Cloudflare Pages, Vercel, GitHub Pages) puis partagez l'URL.
 
 ## 6. Saisies acceptées
 
@@ -441,6 +464,19 @@ Après le premier chargement (ou installation), un service worker met Ohmio en c
 pouvez couper le réseau et recharger la page : tout continue de fonctionner. Les mises à jour
 sont prises en compte à la prochaine visite.
 
+**Ohmio est-il disponible en anglais ?**
+Oui : cliquez sur le bouton `EN` (ou `FR`) dans la barre supérieure. Toute l'interface, les
+aides, les messages d'erreur, les dates, les nombres et les exports CSV suivent la langue choisie.
+Le choix est mémorisé et inclus dans le lien de partage ; au premier lancement, la langue du
+navigateur est utilisée.
+
+**Peut-on installer Ohmio sur Android sans télécharger d'APK ?**
+Oui. Ohmio est une **PWA** : une fois la page ouverte en **HTTPS** (ou sur `localhost`) dans
+Chrome Android, utilisez le menu « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+Le navigateur crée l'icône et met l'application en cache pour un usage hors-ligne. Il n'y a ni
+`.apk` à installer ni magasin d'applications à traverser ; sur PC, Chrome/Edge proposent de même
+l'installation depuis la barre d'adresse.
+
 **Pourquoi ma valeur n'est-elle pas prise en compte dans le code couleur ?**
 Le code couleur normalisé ne code que 2 chiffres significatifs (4 anneaux) ou 3 (5 anneaux). Une
 valeur plus précise ou hors série est signalée comme hors code normalisé ; la valeur exacte reste
@@ -448,4 +484,5 @@ utilisée dans les calculs.
 
 **Comment exporter mes résultats ?**
 Utilisez **Export CSV** dans le calcul détaillé ou **CSV** dans la synthèse. Le fichier s'ouvre
-directement dans un tableur (séparateur point-virgule, virgule décimale).
+directement dans un tableur : en français, séparateur point-virgule et virgule décimale ; en
+anglais, séparateur virgule et point décimal.

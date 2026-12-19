@@ -5,12 +5,13 @@
     restoreHistory,
     type HistoryEntry,
   } from '../appState.svelte';
+  import { localeTag, t } from '../i18n.svelte';
 
   let { onclose }: { onclose: () => void } = $props();
 
   function formatDate(timestamp: number): string {
     try {
-      return new Date(timestamp).toLocaleString('fr-FR', {
+      return new Date(timestamp).toLocaleString(localeTag(), {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
@@ -30,22 +31,26 @@
 <svelte:window onkeydown={(event) => event.key === 'Escape' && onclose()} />
 
 <div class="modal-layer">
-  <button type="button" class="modal-backdrop-btn" aria-label="Fermer l'historique" onclick={onclose}></button>
+  <button
+    type="button"
+    class="modal-backdrop-btn"
+    aria-label={t("Fermer l'historique")}
+    onclick={onclose}
+  ></button>
   <dialog open class="modal-card" aria-labelledby="history-title">
     <div class="modal-head">
       <div>
-        <p class="eyebrow">Mémoire locale</p>
-        <h2 id="history-title">Historique</h2>
+        <p class="eyebrow">{t('Mémoire locale')}</p>
+        <h2 id="history-title">{t('Historique')}</h2>
       </div>
-      <button type="button" class="icon-btn" onclick={onclose} aria-label="Fermer">✕</button>
+      <button type="button" class="icon-btn" onclick={onclose} aria-label={t('Fermer')}>✕</button>
     </div>
 
     {#if appState.history.length === 0}
       <div class="empty-state modal-empty">
-        <p class="empty-title">Aucun calcul enregistré</p>
+        <p class="empty-title">{t('Aucun calcul enregistré')}</p>
         <p>
-          Utilisez « Enregistrer » dans le calculateur ou « Utiliser » dans la synthèse pour conserver
-          une configuration ici. Les entrées restent sur cet appareil.
+          {t('Utilisez « Enregistrer » dans le calculateur ou « Utiliser » dans la synthèse pour conserver une configuration ici. Les entrées restent sur cet appareil.')}
         </p>
       </div>
     {:else}
@@ -58,7 +63,7 @@
               <p class="history-date">{formatDate(entry.createdAt)}</p>
             </div>
             <button type="button" class="btn btn-ghost btn-small" onclick={() => handleRestore(entry)}>
-              Recharger
+              {t('Recharger')}
             </button>
           </article>
         {/each}
@@ -72,9 +77,11 @@
         onclick={clearHistory}
         disabled={appState.history.length === 0}
       >
-        Tout effacer
+        {t('Tout effacer')}
       </button>
-      <button type="button" class="btn btn-primary btn-small" onclick={onclose}>Fermer</button>
+      <button type="button" class="btn btn-primary btn-small" onclick={onclose}>
+        {t('Fermer')}
+      </button>
     </div>
   </dialog>
 </div>

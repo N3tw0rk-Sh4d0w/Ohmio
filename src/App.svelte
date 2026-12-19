@@ -4,7 +4,9 @@
   import CalculatorTab from './lib/components/CalculatorTab.svelte';
   import HelpModal from './lib/components/HelpModal.svelte';
   import HistoryModal from './lib/components/HistoryModal.svelte';
+  import Logo from './lib/components/Logo.svelte';
   import SynthesisTab from './lib/components/SynthesisTab.svelte';
+  import { i18nState, t, toggleLocale } from './lib/i18n.svelte';
   import { applyShareFromLocation, copyShareLink } from './lib/share';
 
   let resolvedTheme = $state<'light' | 'dark'>('dark');
@@ -33,7 +35,7 @@
     loadHistory();
     const shared = applyShareFromLocation();
     if (shared) {
-      showToast('Configuration partagée chargée depuis le lien.');
+      showToast(t('Configuration partagée chargée depuis le lien.'));
     } else {
       const savedTheme = readStorage('ohmio-theme') ?? readStorage('diviseur-theme');
       if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') {
@@ -43,6 +45,19 @@
       if (PRECISIONS.includes(savedPrecision)) {
         appState.precision = savedPrecision;
       }
+    }
+  });
+
+  $effect(() => {
+    if (typeof window === 'undefined') return;
+    writeStorage('ohmio-locale', i18nState.locale);
+    document.documentElement.lang = i18nState.locale;
+    document.title = t('Ohmio — Calculateur exact de pont diviseur');
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) {
+      description.content = t(
+        'Ohmio — calculateur exact de pont diviseur de tension : Vout, tolérances pire cas, charge, puissances et synthèse E-series. Hors-ligne, pour PC et mobile.',
+      );
     }
   });
 
@@ -84,31 +99,23 @@
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 40 40" width="34" height="34">
-          <line x1="20" y1="4" x2="20" y2="10" />
-          <rect x="15.5" y="10" width="9" height="8" rx="1.5" />
-          <line x1="20" y1="18" x2="20" y2="22" />
-          <line x1="20" y1="20" x2="32" y2="20" />
-          <rect x="15.5" y="22" width="9" height="8" rx="1.5" />
-          <line x1="20" y1="30" x2="20" y2="34" />
-          <line x1="14" y1="34" x2="26" y2="34" />
-        </svg>
+      <div class="brand-icon">
+        <Logo />
       </div>
       <div class="brand-text">
         <h1>Ohmio</h1>
-        <p>Pont diviseur · exact &amp; hors-ligne</p>
+        <p>{t('Pont diviseur · exact & hors-ligne')}</p>
       </div>
     </div>
 
-    <nav class="tabs" aria-label="Navigation principale">
+    <nav class="tabs" aria-label={t('Navigation principale')}>
       <button
         type="button"
         class:active={appState.tab === 'synth'}
         aria-current={appState.tab === 'synth' ? 'page' : undefined}
         onclick={() => (appState.tab = 'synth')}
       >
-        Trouver R1 / R2
+        {t('Trouver R1 / R2')}
       </button>
       <button
         type="button"
@@ -116,17 +123,17 @@
         aria-current={appState.tab === 'calc' ? 'page' : undefined}
         onclick={() => (appState.tab = 'calc')}
       >
-        Calcul Vout
+        {t('Calcul Vout')}
       </button>
     </nav>
 
     <div class="topbar-actions">
-      <label class="precision-control" title="Nombre de chiffres significatifs affichés">
-        <span class="precision-label">Précision</span>
+      <label class="precision-control" title={t('Nombre de chiffres significatifs affichés')}>
+        <span class="precision-label">{t('Précision')}</span>
         <span class="select-wrap compact">
-          <select bind:value={appState.precision} aria-label="Précision d'affichage">
+          <select bind:value={appState.precision} aria-label={t("Précision d'affichage")}>
             {#each PRECISIONS as p}
-              <option value={p}>{p} chiffres</option>
+              <option value={p}>{t('{n} chiffres', { n: p })}</option>
             {/each}
           </select>
         </span>
@@ -136,8 +143,8 @@
         type="button"
         class="icon-btn"
         onclick={() => (helpOpen = true)}
-        aria-label="Ouvrir l'aide"
-        title="Aide & pédagogie"
+        aria-label={t("Ouvrir l'aide")}
+        title={t('Aide & pédagogie')}
       >
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
@@ -150,8 +157,8 @@
         type="button"
         class="icon-btn history-btn"
         onclick={() => (historyOpen = true)}
-        aria-label={`Ouvrir l'historique (${appState.history.length} entrées)`}
-        title="Historique local"
+        aria-label={t("Ouvrir l'historique ({n} entrées)", { n: appState.history.length })}
+        title={t('Historique local')}
       >
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
           <path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -167,8 +174,8 @@
         type="button"
         class="icon-btn"
         onclick={copyShareLink}
-        aria-label="Copier le lien de partage"
-        title="Copier le lien de partage"
+        aria-label={t('Copier le lien de partage')}
+        title={t('Copier le lien de partage')}
       >
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
           <path d="M10 14a4.2 4.2 0 0 0 6 0l3.3-3.3a4.2 4.2 0 0 0-6-6L11.7 6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -178,10 +185,20 @@
 
       <button
         type="button"
+        class="icon-btn lang-btn"
+        onclick={toggleLocale}
+        aria-label={t(i18nState.locale === 'fr' ? 'Passer en anglais' : 'Passer en français')}
+        title={t(i18nState.locale === 'fr' ? 'Passer en anglais' : 'Passer en français')}
+      >
+        <span aria-hidden="true">{i18nState.locale === 'fr' ? 'EN' : 'FR'}</span>
+      </button>
+
+      <button
+        type="button"
         class="icon-btn"
         onclick={toggleTheme}
-        aria-label={resolvedTheme === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'}
-        title={resolvedTheme === 'dark' ? 'Thème clair' : 'Thème sombre'}
+        aria-label={t(resolvedTheme === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre')}
+        title={t(resolvedTheme === 'dark' ? 'Thème clair' : 'Thème sombre')}
       >
         {#if resolvedTheme === 'dark'}
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
@@ -220,7 +237,7 @@
   <footer class="footer">
     <p>
       <span class="footer-dot"></span>
-      Calcul exact par fractions · fonctionne hors-ligne · installable sur PC et mobile
+      {t('Calcul exact par fractions · fonctionne hors-ligne · installable sur PC et mobile')}
     </p>
   </footer>
 

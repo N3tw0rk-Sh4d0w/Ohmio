@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
+
   interface Props {
     vccText: string;
     r1Text: string;
@@ -35,7 +37,13 @@
     class="schematic-svg"
     viewBox="0 0 500 372"
     role="img"
-    aria-label={`Schéma du pont diviseur de tension : VCC ${vccText}, R1 ${r1Text}, R2 ${r2Text}, Vout ${voutText}${hasLoad ? `, charge ${rloadText}` : ''}`}
+    aria-label={t('Schéma du pont diviseur de tension : VCC {vcc}, R1 {r1}, R2 {r2}, Vout {vout}{load}', {
+      vcc: vccText,
+      r1: r1Text,
+      r2: r2Text,
+      vout: voutText,
+      load: hasLoad ? t(', charge {load}', { load: rloadText }) : '',
+    })}
   >
     <!-- Liaison haute -->
     <line class="wire" x1="210" y1="30" x2="210" y2="84" />

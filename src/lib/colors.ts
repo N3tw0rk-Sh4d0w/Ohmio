@@ -48,6 +48,10 @@ export interface ResistorBands {
   bands: BandColor[];
   toleranceBand: BandColor | null;
   toleranceText: string;
+  /** Valeur numérique de la tolérance en %, ou null si non spécifiée. */
+  tolerancePct: number | null;
+  /** Vrai si la tolérance correspond à une valeur normalisée. */
+  toleranceStandard: boolean;
   significantDigits: 2 | 3;
   custom: boolean;
 }
@@ -56,18 +60,30 @@ function closeEnough(a: number, b: number): boolean {
   return Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b));
 }
 
-function toleranceInfo(tolerancePct: Rational | null): { band: BandColor | null; text: string } {
-  if (!tolerancePct) return { band: null, text: 'Tolérance non spécifiée' };
+function toleranceInfo(tolerancePct: Rational | null): {
+  band: BandColor | null;
+  text: string;
+  value: number | null;
+  standard: boolean;
+} {
+  if (!tolerancePct) {
+    return { band: null, text: 'Tolérance non spécifiée', value: null, standard: false };
+  }
   const value = toNumber(tolerancePct);
   if (!Number.isFinite(value) || value <= 0) {
-    return { band: null, text: 'Tolérance non spécifiée' };
+    return { band: null, text: 'Tolérance non spécifiée', value: null, standard: false };
   }
   const exact = TOLERANCE_STANDARD.find((t) => closeEnough(t.value, value));
   if (exact) {
-    return { band: exact.color, text: `± ${exact.value} %` };
+    return { band: exact.color, text: `± ${exact.value} %`, value: exact.value, standard: true };
   }
   // Tolérance personnalisée : anneau or en repère, valeur exacte affichée à côté.
-  return { band: { name: 'Or (repère)', hex: '#d4a017' }, text: `± ${Number(value.toFixed(3))} % (hors standard)` };
+  return {
+    band: { name: 'Or (repère)', hex: '#d4a017' },
+    text: `± ${Number(value.toFixed(3))} % (hors standard)`,
+    value,
+    standard: false,
+  };
 }
 
 /**
@@ -82,6 +98,8 @@ export function resistorBands(value: Rational, tolerancePct: Rational | null): R
       bands: [],
       toleranceBand: tolerance.band,
       toleranceText: tolerance.text,
+      tolerancePct: tolerance.value,
+      toleranceStandard: tolerance.standard,
       significantDigits: 2,
       custom: true,
     };
@@ -108,7 +126,9 @@ export function resistorBands(value: Rational, tolerancePct: Rational | null): R
         bands: [DIGIT_COLORS[d1], DIGIT_COLORS[d2], mult],
         toleranceBand: tolerance.band,
         toleranceText: tolerance.text,
-        significantDigits: 2,
+        tolerancePct: tolerance.value,
+        toleranceStandard: tolerance.standard,
+significantDigits: 2,
         custom: false,
       };
     }
@@ -125,7 +145,9 @@ export function resistorBands(value: Rational, tolerancePct: Rational | null): R
         bands: [DIGIT_COLORS[d1], DIGIT_COLORS[d2], DIGIT_COLORS[d3], mult],
         toleranceBand: tolerance.band,
         toleranceText: tolerance.text,
-        significantDigits: 3,
+        tolerancePct: tolerance.value,
+        toleranceStandard: tolerance.standard,
+significantDigits: 3,
         custom: false,
       };
     }
@@ -135,6 +157,8 @@ export function resistorBands(value: Rational, tolerancePct: Rational | null): R
     bands: [],
     toleranceBand: tolerance.band,
     toleranceText: tolerance.text,
+    tolerancePct: tolerance.value,
+    toleranceStandard: tolerance.standard,
     significantDigits: 2,
     custom: true,
   };

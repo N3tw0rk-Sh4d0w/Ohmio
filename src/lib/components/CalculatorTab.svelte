@@ -3,6 +3,7 @@
   import { calculateDivider, type DividerResult } from '../divider';
   import { parseEngineering, parsePercent, percentOf } from '../engineering';
   import { exportDividerCSV } from '../export';
+  import { localeTag, localizeDecimal, t } from '../i18n.svelte';
   import {
     displayFixed,
     displayNumber,
@@ -40,29 +41,29 @@
     // VCC
     const vccRaw = appState.vcc.trim();
     const vcc = parseEngineering(vccRaw);
-    if (!vccRaw) errors.vcc = 'Entrez une tension.';
-    else if (!vcc) errors.vcc = 'Saisie invalide (ex. : 5 ou 3,3).';
-    else if (vcc.n <= 0n) errors.vcc = 'Doit être strictement positive.';
+    if (!vccRaw) errors.vcc = t('Entrez une tension.');
+    else if (!vcc) errors.vcc = t('Saisie invalide (ex. : 5 ou 3,3).');
+    else if (vcc.n <= 0n) errors.vcc = t('Doit être strictement positive.');
 
     // R1 / R2
     const r1Raw = appState.calc.r1.trim();
     const r1 = parseEngineering(r1Raw);
-    if (!r1Raw) errors.r1 = 'Entrez une résistance.';
-    else if (!r1) errors.r1 = 'Saisie invalide (ex. : 4k7, 10k).';
-    else if (r1.n <= 0n) errors.r1 = 'Doit être strictement positive.';
+    if (!r1Raw) errors.r1 = t('Entrez une résistance.');
+    else if (!r1) errors.r1 = t('Saisie invalide (ex. : 4k7, 10k).');
+    else if (r1.n <= 0n) errors.r1 = t('Doit être strictement positive.');
 
     const r2Raw = appState.calc.r2.trim();
     const r2 = parseEngineering(r2Raw);
-    if (!r2Raw) errors.r2 = 'Entrez une résistance.';
-    else if (!r2) errors.r2 = 'Saisie invalide (ex. : 10k, 1M).';
-    else if (r2.n <= 0n) errors.r2 = 'Doit être strictement positive.';
+    if (!r2Raw) errors.r2 = t('Entrez une résistance.');
+    else if (!r2) errors.r2 = t('Saisie invalide (ex. : 10k, 1M).');
+    else if (r2.n <= 0n) errors.r2 = t('Doit être strictement positive.');
 
     // Charge facultative
     const rloadRaw = appState.rload.trim();
     const rload: Rational | null = rloadRaw ? parseEngineering(rloadRaw) : null;
     if (rloadRaw) {
-      if (!rload) errors.rload = 'Saisie invalide (ex. : 10k).';
-      else if (rload.n <= 0n) errors.rload = 'Doit être strictement positive.';
+      if (!rload) errors.rload = t('Saisie invalide (ex. : 10k).');
+      else if (rload.n <= 0n) errors.rload = t('Doit être strictement positive.');
     }
 
     // Tolérances
@@ -75,16 +76,16 @@
       if (!clean) return { n: 0n, d: 1n };
       const val = parsePercent(clean);
       if (!val) {
-        errors[key] = 'Saisie invalide (ex. : 5 ou 0,1).';
+        errors[key] = t('Saisie invalide (ex. : 5 ou 0,1).');
         return null;
       }
       if (val.n < 0n) {
-        errors[key] = 'Doit être positif ou nul.';
+        errors[key] = t('Doit être positif ou nul.');
         return null;
       }
       const limit = maxStrict ? val.n < HUNDRED.n * val.d : val.n <= HUNDRED.n * val.d;
       if (!limit) {
-        errors[key] = maxStrict ? 'Doit être inférieur à 100 %.' : 'Doit être inférieur ou égal à 100 %.';
+        errors[key] = maxStrict ? t('Doit être inférieur à 100 %.') : t('Doit être inférieur ou égal à 100 %.');
         return null;
       }
       return val;
@@ -102,15 +103,15 @@
     let errorMessage: string | null = null;
 
     if (hasErrors) {
-      errorMessage = 'Corrigez les champs signalés pour obtenir le résultat.';
+      errorMessage = t('Corrigez les champs signalés pour obtenir le résultat.');
     } else if (vcc && r1 && r2 && tolR1 && tolR2 && tolVcc && powerRating) {
       try {
         result = calculateDivider({ vcc, r1, r2, rload, tolR1Pct: tolR1, tolR2Pct: tolR2, tolVccPct: tolVcc });
       } catch (error) {
-        errorMessage = error instanceof Error ? error.message : 'Erreur de calcul.';
+        errorMessage = error instanceof Error ? t(error.message) : t('Erreur de calcul.');
       }
     } else {
-      errorMessage = 'Paramètres incomplets.';
+      errorMessage = t('Paramètres incomplets.');
     }
 
     return {
@@ -141,9 +142,11 @@
     const tolVcc = appState.calc.tolVcc.trim() || '0';
     const load = appState.rload.trim();
     const rawRating = appState.calc.powerRating.trim();
-    const rating =
-      POWER_RATING_LABELS[rawRating] ?? `${rawRating.replace('.', ',') || '0,25'} W`;
-    return `Tol. ${tolR1} % / ${tolR2} % · VCC ${tolVcc} % · ${load ? `charge ${load} Ω` : 'sans charge'} · ${rating}`;
+    const norm = (raw: string): string => localizeDecimal(raw.replace(',', '.'));
+    const ratingKey = POWER_RATING_LABELS[rawRating];
+    const rating = ratingKey ? t(ratingKey) : `${norm(rawRating || '0.25')} W`;
+    const loadPart = load ? t('charge {load} Ω', { load: norm(load) }) : t('sans charge');
+    return `Tol. ${norm(tolR1)} % / ${norm(tolR2)} % · VCC ${norm(tolVcc)} % · ${loadPart} · ${rating}`;
   });
 
   const view = $derived.by(() => {
@@ -164,7 +167,7 @@
 
     const usageText = (usage: number): string => {
       const decimals = usage > 0 && usage < 1 ? 3 : usage < 10 ? 2 : 1;
-      return `${displayNumber(usage, decimals)} % de ${displaySI(rating, 'W', 4)}`;
+      return t('{usage} % de {rating}', { usage: displayNumber(usage, decimals), rating: displaySI(rating, 'W', 4) });
     };
 
     const powerRows: Array<{
@@ -190,7 +193,7 @@
       },
     ];
     if (res.rload) {
-      powerRows.push({ label: 'Charge', value: displaySI(res.powerLoad, 'W', p) });
+      powerRows.push({ label: t('Charge'), value: displaySI(res.powerLoad, 'W', p) });
     }
 
     let powerAlert: { level: 'warn' | 'danger'; text: string } | null = null;
@@ -200,12 +203,12 @@
     if (worstUsage > 100) {
       powerAlert = {
         level: 'danger',
-        text: `Puissance nominale dépassée sur ${worstLabel} : choisissez une résistance de puissance supérieure.`,
+        text: t('Puissance nominale dépassée sur {label} : choisissez une résistance de puissance supérieure.', { label: worstLabel }),
       };
     } else if (worstUsage > 50) {
       powerAlert = {
         level: 'warn',
-        text: `Marge faible sur ${worstLabel} : plus de 50 % de la puissance nominale utilisée.`,
+        text: t('Marge faible sur {label} : plus de 50 % de la puissance nominale utilisée.', { label: worstLabel }),
       };
     }
 
@@ -261,7 +264,7 @@
       powerTotal: displaySI(res.powerTotal, 'W', p),
       powerRows,
       powerAlert,
-      mcSamples: mc.samples.toLocaleString('fr-FR'),
+      mcSamples: mc.samples.toLocaleString(localeTag()),
       mcMean: displayNumberSI(mc.mean, 'V', Math.min(p, 6)),
       mcStdPct: `± ${displayNumber(mcStdPct, mcStdPct > 0 && mcStdPct < 0.01 ? 4 : 2)} %`,
       mcInterval: `${displayNumber(mc.p025, mcDecimals)} V – ${displayNumber(mc.p975, mcDecimals)} V`,
@@ -301,7 +304,7 @@
       tolR2: appState.calc.tolR2,
       tolVcc: appState.calc.tolVcc,
     });
-    showToast('Export CSV téléchargé.');
+    showToast(t('Export CSV téléchargé.'));
   }
 
   function handleSaveHistory(): void {
@@ -318,31 +321,31 @@
     <section class="card">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Pont diviseur</p>
-          <h2>Source &amp; résistances</h2>
+          <p class="eyebrow">{t('Pont diviseur')}</p>
+          <h2>{t('Source & résistances')}</h2>
         </div>
-        <span class="badge-soft">Exact</span>
+        <span class="badge-soft">{t('Exact')}</span>
       </div>
 
       <div class="field-block">
         <NumberField
-          label="Tension d'entrée VCC"
+          label={t("Tension d'entrée VCC")}
           bind:value={appState.vcc}
           unit="V"
           placeholder="5"
           error={calcState.errors.vcc}
-          hint="Virgule ou point acceptés · ex. 5, 3.3, 12"
+          hint={t('Virgule ou point acceptés · ex. 5, 3.3, 12')}
         />
-        <div class="preset-row" aria-label="Tensions usuelles">
+        <div class="preset-row" aria-label={t('Tensions usuelles')}>
           {#each PRESETS as preset}
             <button
               type="button"
               class="chip"
               class:active={isPresetActive(preset.value)}
-              title={preset.title}
+              title={t(preset.title)}
               onclick={() => (appState.vcc = preset.value)}
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           {/each}
         </div>
@@ -350,20 +353,20 @@
 
       <div class="grid-2">
         <NumberField
-          label="R1 — du haut (vers VCC)"
+          label={t('R1 — du haut (vers VCC)')}
           bind:value={appState.calc.r1}
           unit="Ω"
           placeholder="10k"
           error={calcState.errors.r1}
-          hint="Ex. : 4k7, 10k, 1M"
+          hint={t('Ex. : 4k7, 10k, 1M')}
         />
         <NumberField
-          label="R2 — du bas (vers GND)"
+          label={t('R2 — du bas (vers GND)')}
           bind:value={appState.calc.r2}
           unit="Ω"
           placeholder="10k"
           error={calcState.errors.r2}
-          hint="Ex. : 4k7, 10k, 1M"
+          hint={t('Ex. : 4k7, 10k, 1M')}
         />
       </div>
 
@@ -387,11 +390,11 @@
               />
             </svg>
           </span>
-          <span class="disclosure-title">Options avancées</span>
-          <span class="disclosure-sub">Tolérances, charge, puissance nominale</span>
+          <span class="disclosure-title">{t('Options avancées')}</span>
+          <span class="disclosure-sub">{t('Tolérances, charge, puissance nominale')}</span>
         </span>
         <span class="disclosure-summary" class:danger={advancedError}>
-          {advancedError ? 'Valeurs à corriger' : advancedSummary}
+          {advancedError ? t('Valeurs à corriger') : advancedSummary}
         </span>
       </button>
 
@@ -399,21 +402,21 @@
         <div id="calc-advanced" class="advanced-content">
           <div class="grid-3">
             <NumberField
-              label="Tol. R1"
+              label={t('Tol. R1')}
               bind:value={appState.calc.tolR1}
               unit="%"
               placeholder="5"
               error={calcState.errors.tolR1}
             />
             <NumberField
-              label="Tol. R2"
+              label={t('Tol. R2')}
               bind:value={appState.calc.tolR2}
               unit="%"
               placeholder="5"
               error={calcState.errors.tolR2}
             />
             <NumberField
-              label="Tol. VCC"
+              label={t('Tol. VCC')}
               bind:value={appState.calc.tolVcc}
               unit="%"
               placeholder="0"
@@ -423,25 +426,25 @@
 
           <div class="grid-2">
             <NumberField
-              label="Résistance de charge Rload"
+              label={t('Résistance de charge Rload')}
               bind:value={appState.rload}
               unit="Ω"
-              placeholder="∞ (à vide)"
+              placeholder={t('∞ (à vide)')}
               error={calcState.errors.rload}
-              hint="Branchée en parallèle sur R2"
+              hint={t('Branchée en parallèle sur R2')}
             />
             <label class="field">
-              <span class="field-label">Puissance nominale R1 / R2</span>
+              <span class="field-label">{t('Puissance nominale R1 / R2')}</span>
               <span class="select-wrap">
                 <select bind:value={appState.calc.powerRating}>
-                  <option value="0.125">0,125 W (1/8 W)</option>
-                  <option value="0.25">0,25 W (1/4 W)</option>
-                  <option value="0.5">0,5 W (1/2 W)</option>
-                  <option value="1">1 W</option>
-                  <option value="2">2 W</option>
+                  <option value="0.125">{t('0,125 W (1/8 W)')}</option>
+                  <option value="0.25">{t('0,25 W (1/4 W)')}</option>
+                  <option value="0.5">{t('0,5 W (1/2 W)')}</option>
+                  <option value="1">{t('1 W (1 W)')}</option>
+                  <option value="2">{t('2 W (2 W)')}</option>
                 </select>
               </span>
-              <span class="field-hint">Sert à calculer la marge de dissipation</span>
+              <span class="field-hint">{t('Sert à calculer la marge de dissipation')}</span>
             </label>
           </div>
         </div>
@@ -450,13 +453,13 @@
 
     <div class="calc-actions">
       <button type="button" class="btn btn-primary" onclick={handleSaveHistory} disabled={!calcState.result}>
-        Enregistrer
+        {t('Enregistrer')}
       </button>
       <button type="button" class="btn btn-ghost" onclick={handleExportCSV} disabled={!calcState.result}>
-        Export CSV
+        {t('Export CSV')}
       </button>
       <button type="button" class="btn btn-ghost" onclick={resetExample}>
-        Exemple
+        {t('Exemple')}
       </button>
     </div>
   </div>
@@ -472,7 +475,7 @@
     <section class="card result-hero">
       <div class="hero-top">
         <div>
-          <p class="eyebrow">Tension de sortie</p>
+          <p class="eyebrow">{t('Tension de sortie')}</p>
           {#if view}
             <p class="hero-value">{view.vout}</p>
           {:else}
@@ -482,11 +485,11 @@
         {#if view}
           <div class="hero-badges">
             <div class="badge-box">
-              <span>Min · pire cas</span>
+              <span>{t('Min · pire cas')}</span>
               <strong>{view.voutMin}</strong>
             </div>
             <div class="badge-box">
-              <span>Max · pire cas</span>
+              <span>{t('Max · pire cas')}</span>
               <strong>{view.voutMax}</strong>
             </div>
           </div>
@@ -495,10 +498,10 @@
 
       {#if view}
         <div class="hero-meta">
-          <span class="pill">± {view.tolHalf} % pire cas</span>
-          <span class="pill pill-muted">RSS ≈ ± {view.rss} %</span>
+          <span class="pill">{t('± {value} % pire cas', { value: view.tolHalf })}</span>
+          <span class="pill pill-muted">{t('RSS ≈ ± {value} %', { value: view.rss })}</span>
           {#if view.hasLoad}
-            <span class="pill pill-teal">À vide : {view.voutOpen}</span>
+            <span class="pill pill-teal">{t('À vide : {value}', { value: view.voutOpen })}</span>
           {/if}
         </div>
       {/if}
@@ -509,7 +512,7 @@
         {:else}
           <span>Vout = VCC × R2 / (R1 + R2)</span>
         {/if}
-        <span class="formula-note">arithmétique exacte</span>
+        <span class="formula-note">{t('arithmétique exacte')}</span>
       </div>
     </section>
 
@@ -520,77 +523,81 @@
     {#if view}
       <div class="stats-grid">
         <section class="card stat-card">
-          <p class="stat-title">Tolérances</p>
+          <p class="stat-title">{t('Tolérances')}</p>
           <div class="range-visual" aria-hidden="true">
             <div class="range-track">
               <div class="range-marker" style={`left:${view.nomPos}%`}></div>
             </div>
             <div class="range-labels">
               <span>{view.voutMin}</span>
-              <span class="range-nom">nom.</span>
+              <span class="range-nom">{t('nom.')}</span>
               <span>{view.voutMax}</span>
             </div>
           </div>
           <div class="metric-list">
             <div class="metric">
-              <span class="metric-label">Pire cas</span>
+              <span class="metric-label">{t('Pire cas')}</span>
               <span class="metric-value">± {view.tolHalf} %</span>
             </div>
             <div class="metric">
-              <span class="metric-label">Étendue totale</span>
+              <span class="metric-label">{t('Étendue totale')}</span>
               <span class="metric-value">{view.tolSpan} %</span>
             </div>
             <div class="metric">
-              <span class="metric-label">Estimation RSS</span>
+              <span class="metric-label">{t('Estimation RSS')}</span>
               <span class="metric-value">± {view.rss} %</span>
             </div>
           </div>
           <p class="stat-foot">
-            Contributions RSS : VCC {view.contribVcc} % · R1 {view.contribR1} % · R2 {view.contribR2} %
+            {t('Contributions RSS : VCC {vcc} % · R1 {r1} % · R2 {r2} %', {
+              vcc: view.contribVcc,
+              r1: view.contribR1,
+              r2: view.contribR2,
+            })}
           </p>
         </section>
 
         <section class="card stat-card">
-          <p class="stat-title">Courants &amp; impédance</p>
+          <p class="stat-title">{t('Courants & impédance')}</p>
           <div class="metric-list">
             <div class="metric">
-              <span class="metric-label">Courant total (R1)</span>
+              <span class="metric-label">{t('Courant total (R1)')}</span>
               <span class="metric-value">{view.currentTotal}</span>
             </div>
             <div class="metric">
-              <span class="metric-label">Courant dans R2</span>
+              <span class="metric-label">{t('Courant dans R2')}</span>
               <span class="metric-value">{view.currentR2}</span>
             </div>
             {#if view.hasLoad}
               <div class="metric">
-                <span class="metric-label">Courant de charge</span>
+                <span class="metric-label">{t('Courant de charge')}</span>
                 <span class="metric-value">{view.currentLoad}</span>
               </div>
             {/if}
             <div class="metric-divider"></div>
             <div class="metric">
-              <span class="metric-label">Tension Thévenin Vth (à vide)</span>
+              <span class="metric-label">{t('Tension Thévenin Vth (à vide)')}</span>
               <span class="metric-value">{view.voutOpen}</span>
             </div>
             <div class="metric">
-              <span class="metric-label">Impédance de sortie Rth</span>
+              <span class="metric-label">{t('Impédance de sortie Rth')}</span>
               <span class="metric-value">{view.rth}</span>
             </div>
             {#if view.hasLoad}
               <div class="metric">
-                <span class="metric-label">Chute en charge</span>
+                <span class="metric-label">{t('Chute en charge')}</span>
                 <span class="metric-value">{view.loadDrop}</span>
               </div>
             {/if}
             <div class="metric">
-              <span class="metric-label">Atténuation</span>
+              <span class="metric-label">{t('Atténuation')}</span>
               <span class="metric-value">{view.attenuation}</span>
             </div>
           </div>
         </section>
 
         <section class="card stat-card">
-          <p class="stat-title">Puissances</p>
+          <p class="stat-title">{t('Puissances')}</p>
           <div class="power-list">
             {#each view.powerRows as row}
               <div class="power-item">
@@ -617,7 +624,7 @@
           </div>
           <div class="metric-divider"></div>
           <div class="metric">
-            <span class="metric-label">Puissance totale fournie</span>
+            <span class="metric-label">{t('Puissance totale fournie')}</span>
             <span class="metric-value">{view.powerTotal}</span>
           </div>
           {#if view.powerAlert}
@@ -629,33 +636,34 @@
         </section>
 
         <section class="card stat-card">
-          <p class="stat-title">Simulation Monte-Carlo</p>
+          <p class="stat-title">{t('Simulation Monte-Carlo')}</p>
           <div class="metric-list">
             <div class="metric">
-              <span class="metric-label">Moyenne simulée</span>
+              <span class="metric-label">{t('Moyenne simulée')}</span>
               <span class="metric-value">{view.mcMean}</span>
             </div>
             <div class="metric">
-              <span class="metric-label">Écart-type (1σ)</span>
+              <span class="metric-label">{t('Écart-type (1σ)')}</span>
               <span class="metric-value">{view.mcStdPct}</span>
             </div>
             <div class="metric-divider"></div>
             <div class="metric">
-              <span class="metric-label">Intervalle 95 %</span>
+              <span class="metric-label">{t('Intervalle 95 %')}</span>
               <span class="metric-value">{view.mcInterval}</span>
             </div>
             <div class="metric">
-              <span class="metric-label">Dans ± 1 % de la nominale</span>
+              <span class="metric-label">{t('Dans ± 1 % de la nominale')}</span>
               <span class="metric-value">{view.mcWithin1}</span>
             </div>
             <div class="metric">
-              <span class="metric-label">Dans ± 2 %</span>
+              <span class="metric-label">{t('Dans ± 2 %')}</span>
               <span class="metric-value">{view.mcWithin2}</span>
             </div>
           </div>
           <p class="stat-foot">
-            {view.mcSamples} tirages à loi uniforme indépendante (R1, R2, VCC). Estimation reproductible :
-            le pire cas exact reste la garantie de conception.
+            {t('{samples} tirages à loi uniforme indépendante (R1, R2, VCC). Estimation reproductible : le pire cas exact reste la garantie de conception.', {
+              samples: view.mcSamples,
+            })}
           </p>
         </section>
       </div>
@@ -664,10 +672,10 @@
         <section class="card color-card">
           <div class="card-head">
             <div>
-              <p class="eyebrow">Pédagogie</p>
-              <h2>Code couleur des résistances</h2>
+              <p class="eyebrow">{t('Pédagogie')}</p>
+              <h2>{t('Code couleur des résistances')}</h2>
             </div>
-            <span class="badge-soft">4 / 5 anneaux</span>
+            <span class="badge-soft">{t('4 / 5 anneaux')}</span>
           </div>
           <div class="resistor-grid">
             <ResistorCode
@@ -687,13 +695,13 @@
       {/if}
     {:else}
       <section class="card empty-state">
-        <p class="empty-title">Résultat en attente</p>
-        <p>Vérifiez les valeurs saisies à gauche : le calcul et le schéma se mettent à jour instantanément.</p>
+        <p class="empty-title">{t('Résultat en attente')}</p>
+        <p>{t('Vérifiez les valeurs saisies à gauche : le calcul et le schéma se mettent à jour instantanément.')}</p>
       </section>
     {/if}
 
     <p class="precision-note">
-      Cœur de calcul en fractions exactes (BigInt) · arrondi uniquement à l'affichage.
+      {t("Cœur de calcul en fractions exactes (BigInt) · arrondi uniquement à l'affichage.")}
     </p>
   </div>
 </div>

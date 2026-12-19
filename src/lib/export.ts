@@ -1,15 +1,22 @@
 import type { DividerResult } from './divider';
+import { i18nState, localeTag, localizeDecimal, t } from './i18n.svelte';
 import { formatSignificant, type Rational } from './rational';
 import type { SynthesisCandidate } from './synthesis';
 
-function csvCell(value: string | number): string {
+function csvDelimiter(): string {
+  return i18nState.locale === 'en' ? ',' : ';';
+}
+
+function csvCell(value: string | number, delimiter: string): string {
   const text = String(value);
-  if (/[;"\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  if (text.includes(delimiter) || /["\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }
 
 export function downloadCSV(filename: string, rows: Array<Array<string | number>>): void {
-  const content = '\uFEFF' + rows.map((row) => row.map(csvCell).join(';')).join('\r\n');
+  const delimiter = csvDelimiter();
+  const content =
+    '\uFEFF' + rows.map((row) => row.map((cell) => csvCell(cell, delimiter)).join(delimiter)).join('\r\n');
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -23,7 +30,11 @@ export function downloadCSV(filename: string, rows: Array<Array<string | number>
 }
 
 function csvNumber(value: Rational, significant = 12): string {
-  return formatSignificant(value, significant).replace('.', ',');
+  return localizeDecimal(formatSignificant(value, significant));
+}
+
+function csvFixed(value: number, decimals: number): string {
+  return localizeDecimal(value.toFixed(decimals));
 }
 
 function timestamp(): string {
@@ -37,35 +48,35 @@ export function exportDividerCSV(
   rawInputs: { vcc: string; r1: string; r2: string; rload: string; tolR1: string; tolR2: string; tolVcc: string },
 ): void {
   const rows: Array<Array<string | number>> = [
-    ['Ohmio — résultat exact du pont diviseur'],
-    ['Date', new Date().toLocaleString('fr-FR')],
-    ['VCC saisi', rawInputs.vcc, 'V'],
-    ['R1 saisi', rawInputs.r1, 'Ω'],
-    ['R2 saisi', rawInputs.r2, 'Ω'],
-    ['Rload saisi', rawInputs.rload || '∞', 'Ω'],
-    ['Tolérance R1', rawInputs.tolR1 || '0', '%'],
-    ['Tolérance R2', rawInputs.tolR2 || '0', '%'],
-    ['Tolérance VCC', rawInputs.tolVcc || '0', '%'],
+    [t('Ohmio — résultat exact du pont diviseur')],
+    [t('Date'), new Date().toLocaleString(localeTag())],
+    [t('VCC saisi'), rawInputs.vcc, 'V'],
+    [t('R1 saisi'), rawInputs.r1, 'Ω'],
+    [t('R2 saisi'), rawInputs.r2, 'Ω'],
+    [t('Rload saisi'), rawInputs.rload || '∞', 'Ω'],
+    [t('Tolérance R1'), rawInputs.tolR1 || '0', '%'],
+    [t('Tolérance R2'), rawInputs.tolR2 || '0', '%'],
+    [t('Tolérance VCC'), rawInputs.tolVcc || '0', '%'],
     [],
-    ['Grandeur', 'Valeur', 'Unité'],
-    ['Vout nominale', csvNumber(result.vout), 'V'],
-    ['Vout à vide (Vth)', csvNumber(result.voutOpen), 'V'],
-    ['Vout min (pire cas)', csvNumber(result.voutMin), 'V'],
-    ['Vout max (pire cas)', csvNumber(result.voutMax), 'V'],
-    ['Étendue pire cas', csvNumber(result.voutSpan), 'V'],
-    ['Incertitude demi-étendue', csvNumber(result.toleranceHalfPct), '%'],
-    ['Étendue relative', csvNumber(result.toleranceSpanPct), '%'],
-    ['Estimation RSS', result.rssHalfPct.toFixed(4).replace('.', ','), '%'],
-    ['Chute en charge', csvNumber(result.loadDrop), 'V'],
-    ['Courant total (R1)', csvNumber(result.currentTotal), 'A'],
-    ['Courant dans R2', csvNumber(result.currentR2), 'A'],
-    ['Courant de charge', csvNumber(result.currentLoad), 'A'],
-    ['Impédance de sortie Rth', csvNumber(result.rth), 'Ω'],
-    ['Puissance R1', csvNumber(result.powerR1), 'W'],
-    ['Puissance R2', csvNumber(result.powerR2), 'W'],
-    ['Puissance charge', csvNumber(result.powerLoad), 'W'],
-    ['Puissance totale fournie', csvNumber(result.powerTotal), 'W'],
-    ['Atténuation', result.attenuationDb.toFixed(4).replace('.', ','), 'dB'],
+    [t('Grandeur'), t('Valeur'), t('Unité')],
+    [t('Vout nominale'), csvNumber(result.vout), 'V'],
+    [t('Vout à vide (Vth)'), csvNumber(result.voutOpen), 'V'],
+    [t('Vout min (pire cas)'), csvNumber(result.voutMin), 'V'],
+    [t('Vout max (pire cas)'), csvNumber(result.voutMax), 'V'],
+    [t('Étendue pire cas'), csvNumber(result.voutSpan), 'V'],
+    [t('Incertitude demi-étendue'), csvNumber(result.toleranceHalfPct), '%'],
+    [t('Étendue relative'), csvNumber(result.toleranceSpanPct), '%'],
+    [t('Estimation RSS'), csvFixed(result.rssHalfPct, 4), '%'],
+    [t('Chute en charge'), csvNumber(result.loadDrop), 'V'],
+    [t('Courant total'), csvNumber(result.currentTotal), 'A'],
+    [t('Courant dans R2'), csvNumber(result.currentR2), 'A'],
+    [t('Courant de charge'), csvNumber(result.currentLoad), 'A'],
+    [t('Impédance de sortie Rth'), csvNumber(result.rth), 'Ω'],
+    [t('Puissance R1'), csvNumber(result.powerR1), 'W'],
+    [t('Puissance R2'), csvNumber(result.powerR2), 'W'],
+    [t('Puissance charge'), csvNumber(result.powerLoad), 'W'],
+    [t('Puissance totale fournie'), csvNumber(result.powerTotal), 'W'],
+    [t('Atténuation'), csvFixed(result.attenuationDb, 4), 'dB'],
   ];
   downloadCSV(`ohmio-calcul-${timestamp()}.csv`, rows);
 }
@@ -86,32 +97,32 @@ export function exportSynthesisCSV(
   },
 ): void {
   const rows: Array<Array<string | number>> = [
-    ['Ohmio — synthèse de pont diviseur (séries normalisées)'],
-    ['Date', new Date().toLocaleString('fr-FR')],
+    [t('Ohmio — synthèse de pont diviseur (séries normalisées)')],
+    [t('Date'), new Date().toLocaleString(localeTag())],
     ['VCC', meta.vcc, 'V'],
-    ['Vout cible', meta.vout, 'V'],
-    ['Série', meta.series],
-    ['Charge', meta.rload || '∞', 'Ω'],
-    ['R totale min', meta.rmin || '—', 'Ω'],
-    ['R totale max', meta.rmax || '—', 'Ω'],
-    ['Tolérance R1', meta.tolR1 || '0', '%'],
-    ['Tolérance R2', meta.tolR2 || '0', '%'],
-    ['Tolérance VCC', meta.tolVcc || '0', '%'],
-    ['Tri', meta.sortBy === 'worst' ? 'Écart pire cas' : 'Erreur nominale'],
+    [t('Vout cible'), meta.vout, 'V'],
+    [t('Série'), meta.series],
+    [t('Charge'), meta.rload || '∞', 'Ω'],
+    [t('R totale min'), meta.rmin || '—', 'Ω'],
+    [t('R totale max'), meta.rmax || '—', 'Ω'],
+    [t('Tolérance R1'), meta.tolR1 || '0', '%'],
+    [t('Tolérance R2'), meta.tolR2 || '0', '%'],
+    [t('Tolérance VCC'), meta.tolVcc || '0', '%'],
+    [t('Tri'), meta.sortBy === 'worst' ? t('Écart pire cas') : t('Erreur nominale')],
     [],
     [
-      'Rang',
-      'R1 (Ω)',
-      'R2 (Ω)',
-      'R1+R2 (Ω)',
-      'Vout nominale (V)',
-      'Vout min pire cas (V)',
-      'Vout max pire cas (V)',
-      'Erreur nominale (%)',
-      'Écart pire cas (%)',
-      'Impédance sortie Rth (Ω)',
-      'Courant total (A)',
-      'Puissance totale (W)',
+      t('Rang'),
+      t('R1 (Ω)'),
+      t('R2 (Ω)'),
+      t('R1+R2 (Ω)'),
+      t('Vout nominale (V)'),
+      t('Vout min pire cas (V)'),
+      t('Vout max pire cas (V)'),
+      t('Erreur nominale (%)'),
+      t('Écart pire cas (%)'),
+      t('Impédance sortie Rth (Ω)'),
+      t('Courant total (A)'),
+      t('Puissance totale (W)'),
     ],
   ];
 
