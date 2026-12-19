@@ -9,7 +9,7 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~170 kB de JavaScript (~58 kB gzip) et ~30 kB de CSS (~6,6 kB gzip) au build.
+- **Légèreté** : ~180 kB de JavaScript (~60 kB gzip) et ~32 kB de CSS (~7 kB gzip) au build.
 - **Fiabilité** : cœur de calcul en fractions exactes, 25 tests unitaires automatisés.
 - **Multilingue** : interface en **français et anglais** (détection du navigateur, bascule EN/FR,
   préférence mémorisée, nombres/dates/CSV localisés et langue incluse dans le lien de partage).
@@ -65,8 +65,9 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 - Puissances dissipées dans R1, R2 et la charge, puissance totale fournie, jauges de marge par
   rapport à la puissance nominale et alertes au-delà de 50 % (marge faible) et 100 %
   (surpuissance).
-- **Schéma SVG animé** mis à jour en direct : valeurs, tensions (ΔV) et courants ; flux de courant
-  animé désactivé si `prefers-reduced-motion`.
+- **Schéma SVG animé** mis à jour en direct : valeurs, tensions (ΔV) et courants ; points
+  lumineux animés circulant du VCC vers la masse (branche de charge dédiée), désactivés si
+  `prefers-reduced-motion`.
 - **Code couleur** 4 ou 5 anneaux des résistances R1 et R2 (valeurs hors code normalisé signalées).
 - Bouton **Exemple** : 5 V, 10 kΩ / 10 kΩ, ±5 % → 2,5 V, plage 2,375–2,625 V.
 - Export **CSV**, enregistrement dans l'historique.
@@ -93,7 +94,8 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 - **Lien de partage** : encode l'état complet dans l'URL pour transmettre un calcul précis (voir
   [Partage d'un calcul par lien](#4-partage-dun-calcul-par-lien)).
 - **Aide pédagogique** intégrée : formules, définitions, notation d'ingénieur, portée des
-  estimations statistiques.
+  estimations statistiques ; boutons **?** contextuels sur les champs (dont le détail des séries
+  normalisées CEI 60063).
 - **PWA installable** : manifeste, icônes 192/512/maskable, service worker Workbox précachant
   Ohmio pour un fonctionnement hors-ligne avec mise à jour automatique.
 - Export **CSV** uniquement (calcul détaillé et synthèse), sans dépendance externe, avec

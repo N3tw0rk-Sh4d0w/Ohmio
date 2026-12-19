@@ -60,6 +60,9 @@
     <text class="label-current" x="238" y="127">I₁ = {currentTotalText}</text>
 
     <!-- Nœud de sortie -->
+    {#if valid}
+      <circle class="node-pulse" cx="210" cy="200" r="11" />
+    {/if}
     <circle class="node" cx="210" cy="200" r="5" />
     <line class="wire" x1="210" y1="200" x2="396" y2="200" />
     <circle class="terminal" cx="407" cy="200" r="4.5" />
@@ -82,7 +85,7 @@
       <line class="wire" x1="344" y1="316" x2="344" y2="330" />
       <text class="label-tag" x="374" y="252">Rload</text>
       <text class="label-value" x="374" y="271">{rloadText}</text>
-      <text class="label-current" x="374" y="289">I = {currentLoadText}</text>
+      <text class="label-current" x="374" y="289">Iout = {currentLoadText}</text>
 
       <!-- Masse commune -->
       <line class="wire" x1="210" y1="330" x2="344" y2="330" />
@@ -99,15 +102,15 @@
     {/if}
 
     {#if valid}
-      <!-- Flux de courant animé (désactivé si prefers-reduced-motion) -->
+      <!-- Flux de courant animé : points lumineux circulant du VCC vers la masse -->
       <g class="flow-group" aria-hidden="true">
         <line class="flow" x1="210" y1="32" x2="210" y2="84" />
         <line class="flow" x1="210" y1="164" x2="210" y2="200" />
         <line class="flow" x1="210" y1="200" x2="210" y2="236" />
         <line class="flow" x1="210" y1="316" x2="210" y2="330" />
         {#if hasLoad}
-          <polyline class="flow" points="214,200 344,200 344,236" />
-          <line class="flow" x1="344" y1="316" x2="344" y2="330" />
+          <polyline class="flow flow-load" points="210,200 344,200 344,236" />
+          <line class="flow flow-load" x1="344" y1="316" x2="344" y2="330" />
         {/if}
       </g>
     {/if}
@@ -154,6 +157,15 @@
 
   .node {
     fill: var(--accent);
+  }
+
+  .node-pulse {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nodePulse 2.2s ease-in-out infinite;
   }
 
   .ground {
@@ -209,16 +221,35 @@
   .flow {
     fill: none;
     stroke: var(--accent);
-    stroke-width: 2.3;
+    stroke-width: 4.8;
     stroke-linecap: round;
-    stroke-dasharray: 4 11;
-    opacity: 0.75;
-    animation: flowMove 1.15s linear infinite;
+    stroke-dasharray: 0.1 19;
+    opacity: 0.95;
+    filter: drop-shadow(0 0 2.3px var(--accent));
+    animation: flowMove 1.05s linear infinite;
+  }
+
+  .flow.flow-load {
+    stroke: var(--accent-2);
+    filter: drop-shadow(0 0 2.3px var(--accent-2));
+    animation-duration: 1.3s;
   }
 
   @keyframes flowMove {
     to {
-      stroke-dashoffset: -15;
+      stroke-dashoffset: -19.1;
+    }
+  }
+
+  @keyframes nodePulse {
+    0%,
+    100% {
+      opacity: 0.15;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(1.35);
     }
   }
 
@@ -248,7 +279,12 @@
   @media (prefers-reduced-motion: reduce) {
     .flow {
       animation: none;
-      opacity: 0.28;
+      opacity: 0.6;
+    }
+
+    .node-pulse {
+      animation: none;
+      opacity: 0.3;
     }
   }
 </style>

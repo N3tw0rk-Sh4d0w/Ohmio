@@ -525,6 +525,24 @@ button {
   line-height: 1.25;
 }
 
+.field-label-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 17px;
+}
+
+.field-label-row .field-label {
+  line-height: 1.25;
+}
+
+.series-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .input-wrap {
   position: relative;
   display: flex;

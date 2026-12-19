@@ -57,6 +57,9 @@ La barre supérieure contient :
 - **Thème** (soleil / lune) : bascule entre thème clair et thème sombre. Le thème suit par défaut
   la préférence du système ; le choix manuel est mémorisé.
 
+Les champs importants disposent d'un bouton **?** : survolez-le ou cliquez dessus pour afficher
+une explication courte (rôle du champ, unité, plage attendue), sans alourdir l'écran.
+
 Le pied de page rappelle que les calculs sont exacts, qu'Ohmio fonctionne hors-ligne et
 qu'elle est installable.
 
@@ -96,8 +99,8 @@ première utilisation.
 
 ### 3.2 Résultats : « Combinaisons proposées »
 
-Le bandeau supérieur indique le critère de tri actif et le bouton **? Comprendre** ouvre un
-panneau de lecture expliquant chaque terme (le même contenu est résumé ci-dessous).
+Le bouton **? Comprendre** ouvre un panneau de lecture expliquant chaque terme (le même contenu
+est résumé ci-dessous).
 
 Le menu **Trier par** propose :
 
@@ -201,9 +204,10 @@ saisie, la branche Rload. Il affiche en direct :
 
 - les valeurs de VCC, R1, R2, Rload et Vout ;
 - les tensions aux bornes **ΔV R1** et **ΔV R2** ;
-- les courants **I₁** (courant total dans R1), **I₂** (courant dans R2) et **I** (courant de
+- les courants **I₁** (courant total dans R1), **I₂** (courant dans R2) et **Iout** (courant de
   charge) ;
-- un flux animé le long des fils lorsque le calcul est valide (désactivé si le système demande
+- un flux de points lumineux animé qui circule du VCC vers la masse lorsque le calcul est
+  valide, avec une branche dédiée vers la charge en surbrillance (statique si le système demande
   moins d'animations).
 
 ### 4.4 Cartes d'analyse
@@ -211,7 +215,7 @@ saisie, la branche Rload. Il affiche en direct :
 | Carte | Champs | Interprétation |
 | --- | --- | --- |
 | **Tolérances** | Repère **nom.** sur la plage min–max, **Pire cas ± %**, **Étendue totale %**, **Estimation RSS ± %**, **Contributions RSS** VCC / R1 / R2 | Le pire cas est la garantie mathématique. L'étendue totale vaut `2 × pire cas`. Le RSS combine quadratiquement les contributions : c'est une estimation de dispersion probable, pas une borne garantie. |
-| **Courants & impédance** | **Courant total (R1)**, **Courant dans R2**, **Courant de charge** (si charge), **Tension Thévenin Vth (à vide)**, **Impédance de sortie Rth**, **Chute en charge** (si charge), **Atténuation** (dB) | `Vth` est la tension de sortie sans charge ; `Rth = R1 ∥ R2` est l'impédance vue par la charge ; la chute en charge vaut `Vth − Vout`. L'atténuation vaut `20·log10(Vout / VCC)`. |
+| **Courants & impédance** | **Courant total (R1)**, **Courant dans R2**, **Courant de sortie (charge)** (0 à vide), **Tension Thévenin Vth (à vide)**, **Impédance de sortie Rth**, **Chute en charge** (si charge), **Atténuation** (dB) | `Vth` est la tension de sortie sans charge ; `Rth = R1 ∥ R2` est l'impédance vue par la charge ; la chute en charge vaut `Vth − Vout`. L'atténuation vaut `20·log10(Vout / VCC)`. |
 | **Puissances** | Dissipation de **R1**, **R2**, **Charge** (si présente), jauge `% de la puissance nominale choisie`, **Puissance totale fournie** | La jauge est verte (≤ 50 %), orange (> 50 %, marge faible) ou rouge (> 100 %, surpuissance). Une alerte s'affiche si la marge est faible ou dépassée. |
 | **Simulation Monte-Carlo** | **Moyenne simulée**, **Écart-type (1σ)**, **Intervalle 95 %**, **Dans ± 1 % / ± 2 % de la nominale**, nombre de tirages | 10 000 tirages aléatoires reproductibles (graine fixe) avec tolérances indépendantes à loi uniforme sur R1, R2 et VCC. Donne une vision concrète de la dispersion probable. |
 | **Code couleur des résistances** | Code 4 ou 5 anneaux de R1 et R2, noms des couleurs, tolérance | Calculé à partir de la valeur exacte et de la tolérance saisies. Une valeur nécessitant plus de chiffres significatifs que le code normalisé est signalée. |

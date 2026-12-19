@@ -12,6 +12,17 @@
   import { cmp, HUNDRED, toNumber, type Rational, ZERO } from '../rational';
   import { SERIES_NAMES, seriesToleranceHint, type SeriesName } from '../series';
   import { synthesize, type SynthesisCandidate, type SynthesisSort } from '../synthesis';
+  import {
+    helpLoad,
+    helpSeries,
+    helpToleranceR1,
+    helpToleranceR2,
+    helpToleranceVcc,
+    helpTotalRange,
+    helpVcc,
+    helpVoutTarget,
+  } from '../helpContent';
+  import InfoTip from './InfoTip.svelte';
   import NumberField from './NumberField.svelte';
 
   type SynthField =
@@ -240,11 +251,7 @@
 <div class="synth-layout">
   <section class="card synth-form-card">
     <div class="card-head">
-      <div>
-        <p class="eyebrow">{t('Synthèse inverse · fonction principale')}</p>
-        <h2>{t('Trouver R1 et R2 pour une Vout cible')}</h2>
-      </div>
-      <span class="badge-soft">{t('CEI 60063')}</span>
+      <h2>{t('Trouver R1 et R2')}</h2>
     </div>
 
     <div class="synth-grid">
@@ -254,6 +261,7 @@
         unit="V"
         placeholder="5"
         error={synthState.errors.vcc}
+        info={helpVcc()}
       />
       <NumberField
         label={t('Tension de sortie cible')}
@@ -262,10 +270,14 @@
         placeholder={localizeDecimal('3.3')}
         error={synthState.errors.vout}
         hint={t('Strictement inférieure à VCC')}
+        info={helpVoutTarget()}
       />
 
-      <div class="span-2">
-        <span class="field-label">{t('Série normalisée')}</span>
+      <div class="span-2 series-field">
+        <div class="field-label-row">
+          <span class="field-label">{t('Série normalisée')}</span>
+          <InfoTip {...helpSeries()} />
+        </div>
         <div class="series-picker" role="group" aria-label={t('Série normalisée')}>
           {#each SERIES_NAMES as s}
             <button
@@ -324,6 +336,7 @@
             unit="%"
             placeholder="5"
             error={synthState.errors.tolR1}
+            info={helpToleranceR1()}
           />
           <NumberField
             label={t('Tolérance R2')}
@@ -331,6 +344,7 @@
             unit="%"
             placeholder="5"
             error={synthState.errors.tolR2}
+            info={helpToleranceR2()}
           />
           <NumberField
             label={t('Tolérance VCC')}
@@ -338,6 +352,7 @@
             unit="%"
             placeholder="0"
             error={synthState.errors.tolVcc}
+            info={helpToleranceVcc()}
           />
           <NumberField
             label={t('Charge (optionnelle)')}
@@ -346,6 +361,7 @@
             placeholder={t('∞ (à vide)')}
             error={synthState.errors.rload}
             hint={t('En parallèle sur R2')}
+            info={helpLoad()}
           />
 
           <div class="span-2">
@@ -356,6 +372,7 @@
               placeholder="1k"
               error={synthState.errors.rmin}
               hint={t('Vide = sans limite')}
+              info={helpTotalRange()}
             />
           </div>
           <div class="span-2">
@@ -366,6 +383,7 @@
               placeholder="100k"
               error={synthState.errors.rmax}
               hint={t('Vide = sans limite')}
+              info={helpTotalRange()}
             />
           </div>
         </div>
@@ -410,28 +428,21 @@
 
   <section class="card results-card">
     <div class="results-head">
-      <div>
-        <p class="eyebrow">
-          {appState.synth.sortBy === 'worst'
-            ? t('Classées par écart pire cas (tolérances comprises)')
-            : t('Classées par précision nominale')}
-        </p>
-        <div class="results-title-row">
-          <h2>{t('Combinaisons proposées')}</h2>
-          <button
-            type="button"
-            class="info-toggle"
-            class:active={glossaryOpen}
-            aria-expanded={glossaryOpen}
-            aria-controls="synthesis-glossary"
-            title={t('Que signifient Vout nominale, erreur nominale et écart pire cas ?')}
-            onclick={() => (glossaryOpen = !glossaryOpen)}
-          >
-            <span class="info-mark" aria-hidden="true">?</span>
-            <span>{t('Comprendre')}</span>
-            <span class="sr-only">{t(' les colonnes et le classement')}</span>
-          </button>
-        </div>
+      <div class="results-title-row">
+        <h2>{t('Combinaisons proposées')}</h2>
+        <button
+          type="button"
+          class="info-toggle"
+          class:active={glossaryOpen}
+          aria-expanded={glossaryOpen}
+          aria-controls="synthesis-glossary"
+          title={t('Que signifient Vout nominale, erreur nominale et écart pire cas ?')}
+          onclick={() => (glossaryOpen = !glossaryOpen)}
+        >
+          <span class="info-mark" aria-hidden="true">?</span>
+          <span>{t('Comprendre')}</span>
+          <span class="sr-only">{t(' les colonnes et le classement')}</span>
+        </button>
       </div>
       <div class="results-tools">
         <label class="sort-control">
@@ -498,11 +509,6 @@
     {#if results}
       <div class="result-count">
         <span class="badge-soft">{results.length > 1 ? t('{count} paires', { count: results.length }) : t('{count} paire', { count: results.length })} · {appState.synth.series}</span>
-        <span class="result-count-note">
-          {appState.synth.sortBy === 'worst'
-            ? t('La dispersion liée aux tolérances R1, R2 et VCC est prise en compte dans le classement.')
-            : t('Tri sur l’erreur nominale ; la colonne « pire cas » montre la dispersion avec tolérances.')}
-        </span>
       </div>
     {/if}
 
@@ -609,9 +615,6 @@
         {/each}
       </div>
 
-      <p class="table-note">
-        {t("Sans charge, les paires proportionnelles (ex. 1k/2k et 10k/20k) sont regroupées pour proposer des rapports variés ; la paire retenue est choisie dans la plage d'impédance demandée. La plage min–max et l'écart pire cas reposent sur des calculs exacts avec les tolérances R1, R2 et VCC séparées. « Utiliser » charge la paire dans le calculateur détaillé et l'ajoute à l'historique.")}
-      </p>
     {:else if synthState.errorMessage}
       <div class="alert alert-error" role="alert">
         <span class="alert-mark">!</span>

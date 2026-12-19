@@ -12,6 +12,17 @@
   } from '../format';
   import { monteCarloDivider } from '../monteCarlo';
   import { div, HUNDRED, sub, toNumber, type Rational, ZERO } from '../rational';
+  import {
+    helpPowerRating,
+    helpR1,
+    helpR2,
+    helpRload,
+    helpToleranceR1,
+    helpToleranceR2,
+    helpToleranceVcc,
+    helpVcc,
+  } from '../helpContent';
+  import InfoTip from './InfoTip.svelte';
   import NumberField from './NumberField.svelte';
   import ResistorCode from './ResistorCode.svelte';
   import Schematic from './Schematic.svelte';
@@ -320,11 +331,7 @@
   <div class="panel-stack">
     <section class="card">
       <div class="card-head">
-        <div>
-          <p class="eyebrow">{t('Pont diviseur')}</p>
-          <h2>{t('Source & résistances')}</h2>
-        </div>
-        <span class="badge-soft">{t('Exact')}</span>
+        <h2>{t('Source & résistances')}</h2>
       </div>
 
       <div class="field-block">
@@ -335,6 +342,7 @@
           placeholder="5"
           error={calcState.errors.vcc}
           hint={t('Virgule ou point acceptés · ex. 5, 3.3, 12')}
+          info={helpVcc()}
         />
         <div class="preset-row" aria-label={t('Tensions usuelles')}>
           {#each PRESETS as preset}
@@ -353,20 +361,22 @@
 
       <div class="grid-2">
         <NumberField
-          label={t('R1 — du haut (vers VCC)')}
+          label={t('R1 — haut (VCC)')}
           bind:value={appState.calc.r1}
           unit="Ω"
           placeholder="10k"
           error={calcState.errors.r1}
           hint={t('Ex. : 4k7, 10k, 1M')}
+          info={helpR1()}
         />
         <NumberField
-          label={t('R2 — du bas (vers GND)')}
+          label={t('R2 — bas (GND)')}
           bind:value={appState.calc.r2}
           unit="Ω"
           placeholder="10k"
           error={calcState.errors.r2}
           hint={t('Ex. : 4k7, 10k, 1M')}
+          info={helpR2()}
         />
       </div>
 
@@ -407,6 +417,7 @@
               unit="%"
               placeholder="5"
               error={calcState.errors.tolR1}
+              info={helpToleranceR1()}
             />
             <NumberField
               label={t('Tol. R2')}
@@ -414,6 +425,7 @@
               unit="%"
               placeholder="5"
               error={calcState.errors.tolR2}
+              info={helpToleranceR2()}
             />
             <NumberField
               label={t('Tol. VCC')}
@@ -421,6 +433,7 @@
               unit="%"
               placeholder="0"
               error={calcState.errors.tolVcc}
+              info={helpToleranceVcc()}
             />
           </div>
 
@@ -432,11 +445,15 @@
               placeholder={t('∞ (à vide)')}
               error={calcState.errors.rload}
               hint={t('Branchée en parallèle sur R2')}
+              info={helpRload()}
             />
-            <label class="field">
-              <span class="field-label">{t('Puissance nominale R1 / R2')}</span>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="power-rating">{t('Puissance nominale R1 / R2')}</label>
+                <InfoTip {...helpPowerRating()} />
+              </div>
               <span class="select-wrap">
-                <select bind:value={appState.calc.powerRating}>
+                <select id="power-rating" bind:value={appState.calc.powerRating}>
                   <option value="0.125">{t('0,125 W (1/8 W)')}</option>
                   <option value="0.25">{t('0,25 W (1/4 W)')}</option>
                   <option value="0.5">{t('0,5 W (1/2 W)')}</option>
@@ -445,7 +462,7 @@
                 </select>
               </span>
               <span class="field-hint">{t('Sert à calculer la marge de dissipation')}</span>
-            </label>
+            </div>
           </div>
         </div>
       {/if}
@@ -568,12 +585,10 @@
               <span class="metric-label">{t('Courant dans R2')}</span>
               <span class="metric-value">{view.currentR2}</span>
             </div>
-            {#if view.hasLoad}
-              <div class="metric">
-                <span class="metric-label">{t('Courant de charge')}</span>
-                <span class="metric-value">{view.currentLoad}</span>
-              </div>
-            {/if}
+            <div class="metric">
+              <span class="metric-label">{t('Courant de sortie (charge)')}</span>
+              <span class="metric-value">{view.currentLoad}</span>
+            </div>
             <div class="metric-divider"></div>
             <div class="metric">
               <span class="metric-label">{t('Tension Thévenin Vth (à vide)')}</span>
@@ -671,10 +686,7 @@
       {#if calcState.result}
         <section class="card color-card">
           <div class="card-head">
-            <div>
-              <p class="eyebrow">{t('Pédagogie')}</p>
-              <h2>{t('Code couleur des résistances')}</h2>
-            </div>
+            <h2>{t('Code couleur des résistances')}</h2>
             <span class="badge-soft">{t('4 / 5 anneaux')}</span>
           </div>
           <div class="resistor-grid">
@@ -699,9 +711,5 @@
         <p>{t('Vérifiez les valeurs saisies à gauche : le calcul et le schéma se mettent à jour instantanément.')}</p>
       </section>
     {/if}
-
-    <p class="precision-note">
-      {t("Cœur de calcul en fractions exactes (BigInt) · arrondi uniquement à l'affichage.")}
-    </p>
   </div>
 </div>
