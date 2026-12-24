@@ -151,17 +151,13 @@ export function matchLocale(tag: string | null | undefined): Locale | null {
 }
 
 /**
- * Choisit la langue initiale : préférence mémorisée valide, sinon première
- * langue du navigateur prise en charge, sinon anglais.
+ * Choisit la langue initiale : préférence mémorisée valide, sinon anglais.
+ * L'anglais est la langue de base ; le choix se fait sur la page d'accueil.
  */
 export function detectLocaleFrom(
-  languages: readonly string[] | undefined,
+  _languages: readonly string[] | undefined,
   saved?: string | null,
 ): Locale {
   if (isLocale(saved)) return saved;
-  for (const language of languages ?? []) {
-    const matched = matchLocale(language);
-    if (matched) return matched;
-  }
   return 'en';
 }

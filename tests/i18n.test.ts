@@ -143,11 +143,11 @@ describe('i18n — détection de la langue', () => {
     expect(matchLocale(undefined)).toBeNull();
   });
 
-  it('priorise le choix mémorisé puis la liste des langues du navigateur', () => {
+  it('priorise le choix mémorisé et utilise l’anglais par défaut', () => {
     expect(detectLocaleFrom(['fr-FR'], 'de')).toBe('de');
-    expect(detectLocaleFrom(['nl-NL', 'es-MX', 'en-US'], null)).toBe('es');
-    expect(detectLocaleFrom(['ja-JP'], 'xx')).toBe('ja');
-    expect(detectLocaleFrom(['ar-SA', 'pt-BR'], undefined)).toBe('pt');
+    expect(detectLocaleFrom(['nl-NL', 'es-MX', 'en-US'], null)).toBe('en');
+    expect(detectLocaleFrom(['ja-JP'], 'xx')).toBe('en');
+    expect(detectLocaleFrom(['ar-SA', 'pt-BR'], undefined)).toBe('en');
     expect(detectLocaleFrom([], null)).toBe('en');
     expect(detectLocaleFrom(undefined, 'zh')).toBe('zh');
   });

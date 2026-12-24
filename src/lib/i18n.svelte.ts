@@ -4,23 +4,14 @@ export * from './localeMeta';
 
 function detectInitialLocale(): Locale {
   let saved: string | null = null;
-  let languages: readonly string[] = [];
   if (typeof window !== 'undefined') {
     try {
       saved = localStorage.getItem('ohmio-locale') ?? localStorage.getItem('diviseur-locale');
     } catch {
-      // stockage indisponible : détection par le navigateur
+      // stockage indisponible : la langue de base reste l'anglais
     }
   }
-  if (typeof navigator !== 'undefined') {
-    languages =
-      navigator.languages && navigator.languages.length > 0
-        ? navigator.languages
-        : navigator.language
-          ? [navigator.language]
-          : [];
-  }
-  return detectLocaleFrom(languages, saved);
+  return detectLocaleFrom([], saved);
 }
 
 export const i18nState = $state<{ locale: Locale }>({ locale: detectInitialLocale() });
@@ -69,8 +60,9 @@ async function ensureDictionary(locale: Locale): Promise<boolean> {
 export async function initI18n(): Promise<void> {
   const locale = i18nState.locale;
   const loaded = await ensureDictionary(locale);
-  if (!loaded && locale !== 'fr') {
-    i18nState.locale = 'fr';
+  if (!loaded && locale !== 'en') {
+    i18nState.locale = 'en';
+    await ensureDictionary('en');
   }
 }
 

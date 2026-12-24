@@ -38,7 +38,14 @@ Deux façons de travailler :
 
 ## 2. Prise en main de l'interface
 
-La barre supérieure contient :
+À l'ouverture, Ohmio affiche sa **page d'accueil** (`/`) : elle présente l'utilité de
+l'application, ses fonctions principales et le sélecteur des **14 langues**. La langue par défaut
+est l'**anglais** ; le choix effectué sur cette page est mémorisé et s'applique immédiatement à
+toute l'application. Le bouton **Ouvrir le calculateur** mène à `/app` ; un clic sur le logo
+**Ohmio** dans le calculateur ramène à l'accueil. Un lien de partage `#s=…` ouvre directement le
+calculateur.
+
+Dans le calculateur, la barre supérieure contient :
 
 - **Trouver R1 / R2** : onglet principal de synthèse (ouverts par défaut).
 - **Calcul Vout** : onglet de calcul détaillé d'un pont connu.
@@ -52,8 +59,8 @@ La barre supérieure contient :
 - **Langue** : le bouton à deux lettres de la barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`,
   `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`, `FO`, `YO`, `MI`) ouvre un menu listant les **14 langues** disponibles en
   noms natifs. La sélection change toute l'interface : aides, erreurs, dates, nombres et
-  exports. La langue initiale suit celle du navigateur ; le choix est mémorisé localement et
-  voyage dans le lien de partage.
+  exports. L'anglais est la langue par défaut ; le choix peut se faire dès la page d'accueil ou
+  dans ce menu, puis est mémorisé localement (`ohmio-locale`) et voyage dans le lien de partage.
 - **Thème** (soleil / lune) : bascule entre thème clair et thème sombre. Le thème suit par défaut
   la préférence du système ; le choix manuel est mémorisé.
 
@@ -246,6 +253,8 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 - Ce que le lien encode : onglet actif, VCC, Rload, toutes les saisies des deux onglets (R1, R2,
   cible, série, tolérances, bornes d'impédance, puissance nominale), tri, thème, langue et
   précision.
+- Un lien partagé `#s=…` ouvre directement le calculateur, même s'il pointe vers la racine du
+  site.
 - À l'ouverture dans un autre navigateur ou appareil : la configuration est rechargée, la langue
   et le thème sont appliqués, les résultats sont recalculés localement et un message de
   confirmation s'affiche.
@@ -278,8 +287,9 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   (`Français`, `English`, `Español`, `Deutsch`, `Português (Brasil)`, `Italiano`, `简体中文`,
   `日本語`, `한국어`, `Русский`, `हिन्दी`, `Fɔngbè`, `Yorùbá`, `Mina`). La langue change
   immédiatement l'interface, les aides, les erreurs et les
-  exports. Au premier lancement, elle suit celle du navigateur ; le choix est ensuite conservé
-  sur l'appareil et voyage dans le lien de partage.
+  exports. Au premier lancement, l'anglais est utilisé par défaut ; la langue se choisit sur la
+  page d'accueil ou dans le menu de la barre supérieure. Le choix est ensuite conservé sur
+  l'appareil et voyage dans le lien de partage.
 - **Nombres et dates** : les décimales utilisent la virgule en français, espagnol, allemand,
   portugais, italien, russe, fon et mina (`3,30508 V`), le point en anglais, chinois, japonais,
   coréen, hindi et yoruba (`3.30508 V`). Les dates de l'historique et des exports suivent la
@@ -315,8 +325,8 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   Android, il faut donc une URL **HTTPS** (ou `localhost`) ; une fois sur cette adresse, choisir
   « Installer l'application » ou « Ajouter à l'écran d'accueil ».
 - Pour rendre Ohmio public et l'utiliser à plusieurs, déployez le contenu de `dist/` sur un
-  hébergement statique **HTTPS** (Cloudflare Pages, Netlify, Vercel, GitHub Pages ou hébergement
-  classique) puis partagez l'URL. Chaque utilisateur garde ses propres préférences et son
+  hébergement statique **HTTPS** (Cloudflare Workers ou Pages, Netlify, Vercel, GitHub Pages ou
+  hébergement classique) puis partagez l'URL. Chaque utilisateur garde ses propres préférences et son
   historique dans son navigateur ; aucun serveur ni compte n'est nécessaire. Les étapes
   détaillées (build, hébergement, domaine personnalisé, mises à jour, vérifications) sont dans
   le [README](./README.md#déployer-ohmio-publiquement-plusieurs-utilisateurs).

@@ -9,14 +9,16 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~686 kB de JavaScript (~216 kB gzip, principal + 14 dictionnaires de langue) et ~37 kB de CSS (~7,8 kB gzip) au build ;
+- **Légèreté** : ~735 kB de JavaScript (~231 kB gzip, principal + 13 dictionnaires de langue) et ~46 kB de CSS (~9,1 kB gzip) au build ;
   les dictionnaires des 13 autres langues sont découpés en modules chargés à la demande.
-- **Fiabilité** : cœur de calcul en fractions exactes, 36 tests unitaires automatisés.
+- **Fiabilité** : cœur de calcul en fractions exactes, 38 tests unitaires automatisés.
 - **Multilingue** : interface complète en **14 langues** (français, anglais, espagnol, allemand,
   portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et
-  mina) avec
-  détection du navigateur, menu des langues, préférence mémorisée, nombres/dates/CSV localisés et
-  langue incluse dans le lien de partage.
+  mina) avec l'anglais par défaut, choix de la langue dès la page d'accueil, menu des langues,
+  préférence mémorisée, nombres/dates/CSV localisés et langue incluse dans le lien de partage.
+- **Page d'accueil** : `/` présente l'utilité et les fonctionnalités d'Ohmio et permet de choisir
+  la langue ; `/app` ouvre le calculateur. Les liens de partage `#s=…` ouvrent directement le
+  calculateur.
 - **Dépôt GitHub** : <https://github.com/N3tw0rk-Sh4d0w/Ohmio>.
 
 ## Sommaire
@@ -79,10 +81,16 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 
 ### 3. Confort, mobilité et PWA
 
+- **Page d'accueil et navigation** : la page d'accueil (`/`) explique l'utilité d'Ohmio, résume
+  ses fonctionnalités et affiche les 14 langues ; elle s'ouvre en **anglais** par défaut. Le
+  bouton **Ouvrir le calculateur** mène à `/app`, tandis que le logo Ohmio ramène à l'accueil. Le
+  routage est géré côté client (`src/lib/route.ts`) avec repli SPA côté hébergement ; les liens
+  `#s=…` ouvrent directement le calculateur, et la configuration partagée est chargée aussitôt.
 - **Interface multilingue (14 langues)** : **Français**, **English**, **Español**, **Deutsch**,
   **Português (Brasil)**, **Italiano**, **简体中文**, **日本語**, **한국어**, **Русский**,
-  **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue initiale est détectée depuis le navigateur ; le bouton de la barre
-  supérieure ouvre un menu affichant les noms natifs et la sélection est mémorisée localement.
+  **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue se choisit dès la page d'accueil ou via
+  le bouton de la barre supérieure, qui ouvre un menu affichant les noms natifs ; la sélection
+  est mémorisée localement (`ohmio-locale`).
   Textes, modales, messages d'erreur, titres CSV, dates et nombres suivent la langue active,
   avec mise à jour de l'attribut `<html lang>`, du titre et de la description de la page.
   Chaque dictionnaire est un module séparé dans `src/lib/locales/*.ts`, chargé à la demande ;
@@ -200,10 +208,10 @@ En résumé :
   virgule ou point. Suffixes : `p`, `n`, `µ/u`, `m`, `k/K`, `M`, `G`, `T`.
 - Validations : valeurs strictement positives, `Vout < VCC`, tolérances R1/R2 dans `[0, 100 %[`,
   tolérance VCC dans `[0, 100 %]`, `R min ≤ R max`.
-- 36 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
+- 38 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
   (charge, Thévenin, puissances, pire cas, RSS), la simulation Monte-Carlo, la synthèse
-  (contraintes, tri, doublons) et les catalogues de traduction (14 langues, placeholders et
-  détection de langue).
+  (contraintes, tri, doublons), les catalogues de traduction (14 langues, placeholders et
+  langue par défaut) ainsi que le routage accueil / calculateur et les liens de partage.
 
 ### Formules clés
 
@@ -229,8 +237,9 @@ En résumé :
 - Le build génère `dist/manifest.webmanifest`, `dist/sw.js` et `dist/workbox-*.js` ; le service
   worker précache Ohmio (HTML, JS, CSS, icônes, manifeste et dictionnaires de langue) et sert le
   tout hors-ligne.
-- Pour tester en local : `npm run build && npm run preview`, ouvrir `http://localhost:4173/`,
-  laisser le service worker s'installer puis recharger hors-ligne (onglet Réseau → Hors-ligne).
+- Pour tester en local : `npm run build && npm run preview`, ouvrir `http://localhost:4173/`
+  (page d'accueil) puis `/app` (calculateur), laisser le service worker s'installer puis
+  recharger hors-ligne (onglet Réseau → Hors-ligne).
 - Installation : sur PC (Chrome/Edge), icône d'installation dans la barre d'adresse ; sur mobile
   (Android/iOS), « Ajouter à l'écran d'accueil ». HTTPS est requis hors `localhost`.
 - Mise à jour automatique (`registerType: 'autoUpdate'`) : une nouvelle version est activée au
@@ -274,11 +283,16 @@ dictionnaires de langue).
 
 #### 2. Choisir un hébergement statique (HTTPS automatique)
 
-- **Cloudflare Pages, Netlify ou Vercel (recommandé pour un site public)** : importer le dépôt
-  GitHub dans la console du fournisseur, choisir le preset Vite / Svelte, indiquer la commande
-  de build `npm run build`, le dossier de sortie `dist` et une version de Node ≥ 20.19
-  (Node 22.12 recommandé). Chaque `git push` sur `main` redéploie automatiquement le site ; un
-  certificat HTTPS est fourni et renouvelé sans configuration.
+- **Cloudflare Workers (configuration incluse)** : `wrangler.jsonc` publie le dossier `dist/`
+  comme assets statiques avec repli SPA (`not_found_handling: "single-page-application"`), ce qui
+  permet d'ouvrir directement `/app` et les liens partagés à la racine. Commande de build
+  `npm run build`, commande de déploiement `npx wrangler deploy`, Node 22.12 recommandé. Chaque
+  `git push` sur `main` redéploie automatiquement le site via Cloudflare Workers Builds.
+- **Cloudflare Pages, Netlify ou Vercel** : importer le dépôt GitHub dans la console du
+  fournisseur, choisir le preset Vite / Svelte, indiquer la commande de build `npm run build`,
+  le dossier de sortie `dist` et une version de Node ≥ 20.19 (Node 22.12 recommandé). Chaque
+  `git push` sur `main` redéploie automatiquement le site ; un certificat HTTPS est fourni et
+  renouvelé sans configuration.
 - **Netlify Drop (test rapide, sans lier le dépôt)** : après `npm run build`, glisser le dossier
   `dist/` sur <https://app.netlify.com/drop>. Une URL HTTPS est disponible immédiatement ; on
   peut ensuite connecter le dépôt pour les mises à jour automatiques.
@@ -341,10 +355,11 @@ téléphone.
 
 ```text
 src/
-  App.svelte                  coque, onglets, thème, modales, partage
+  App.svelte                  routage accueil / calculateur, thème et effets globaux
   app.css                     design system clair/sombre, responsive
   main.ts                     point d'entrée
   lib/
+    route.ts                  résolution des pages `/` et `/app` (et liens `#s=…`)
     rational.ts               fractions exactes BigInt, formatage, arrondi
     engineering.ts            analyse des saisies d'ingénieur, préfixes SI
     series.ts                 valeurs CEI 60063 (E6…E96) en millièmes d'ohm
@@ -358,8 +373,9 @@ src/
     export.ts                 export CSV localisé (calcul et synthèse)
     share.ts                  encodage/décodage du lien de partage
     appState.svelte.ts        état réactif partagé, historique local
-    components/               onglets, Logo, schéma SVG, champs, modales, LanguageMenu, code couleur
-tests/                        tests Vitest du cœur de calcul et des catalogues i18n
+    components/               Landing, CalculatorApp, onglets, Logo, schéma SVG, champs,
+                              modales, LanguageMenu, ThemeToggle, code couleur
+tests/                        tests Vitest du cœur de calcul, des catalogues i18n et du routage
 public/                       favicon et icônes PWA
 ```
 

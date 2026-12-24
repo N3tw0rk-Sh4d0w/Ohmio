@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr" data-theme="dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="Ohmio — calculateur exact de pont diviseur de tension : Vout, tolérances pire cas, charge, puissances et synthèse E-series. Hors-ligne, pour PC et mobile."
+      content="Ohmio — exact voltage divider calculator: Vout, worst-case tolerances, load, power and E-series synthesis. Offline, for desktop and mobile."
     />
     <meta id="theme-color" name="theme-color" content="#11151c" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-title" content="Ohmio" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Ohmio — Calculateur exact de pont diviseur</title>
+    <title>Ohmio — Exact voltage divider calculator</title>
     <script>
       // Applique le thème avant le premier rendu pour éviter tout flash.
       try {
@@ -46,17 +46,6 @@
         var locale = localStorage.getItem('ohmio-locale') || localStorage.getItem('diviseur-locale');
         if (supported.indexOf(locale) === -1) {
           locale = 'en';
-          var navLangs =
-            navigator.languages && navigator.languages.length
-              ? navigator.languages
-              : [navigator.language || ''];
-          for (var i = 0; i < navLangs.length; i++) {
-            var base = String(navLangs[i]).toLowerCase().replace(/_/g, '-').split('-')[0];
-            if (supported.indexOf(base) !== -1) {
-              locale = base;
-              break;
-            }
-          }
         }
         document.documentElement.lang = htmlLangs[locale] || locale;
       } catch (error) {
@@ -68,8 +57,8 @@
     <div id="app"></div>
     <noscript>
       <p style="font-family: sans-serif; padding: 24px; text-align: center">
-        Ohmio nécessite JavaScript pour effectuer les calculs localement.<br />
-        Ohmio needs JavaScript to run its calculations locally.
+        Ohmio needs JavaScript to run its calculations locally.<br />
+        Ohmio nécessite JavaScript pour effectuer les calculs localement.
       </p>
     </noscript>
     <script type="module" src="/src/main.ts"></script>

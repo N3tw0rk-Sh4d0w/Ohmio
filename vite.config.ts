@@ -9,11 +9,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Ohmio — calculateur exact de pont diviseur',
+        name: 'Ohmio — exact voltage divider calculator',
         short_name: 'Ohmio',
         description:
-          'Calculateur exact de pont diviseur : synthèse E-series, tolérances pire cas, charge, courants et puissances. Hors-ligne, PC et mobile.',
-        lang: 'fr',
+          'Exact voltage divider calculator: E-series synthesis, worst-case tolerances, load, currents and power. Offline, desktop and mobile.',
+        lang: 'en',
         dir: 'ltr',
         theme_color: '#11151c',
         background_color: '#11151c',
