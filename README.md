@@ -9,11 +9,12 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~570 kB de JavaScript (~183 kB gzip, principal + 10 dictionnaires de langue) et ~37 kB de CSS (~7,9 kB gzip) au build ;
-  les dictionnaires des 10 autres langues sont découpés en modules chargés à la demande.
-- **Fiabilité** : cœur de calcul en fractions exactes, 35 tests unitaires automatisés.
-- **Multilingue** : interface complète en **11 langues** (français, anglais, espagnol, allemand,
-  portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe et hindi) avec
+- **Légèreté** : ~686 kB de JavaScript (~216 kB gzip, principal + 14 dictionnaires de langue) et ~37 kB de CSS (~7,8 kB gzip) au build ;
+  les dictionnaires des 13 autres langues sont découpés en modules chargés à la demande.
+- **Fiabilité** : cœur de calcul en fractions exactes, 36 tests unitaires automatisés.
+- **Multilingue** : interface complète en **14 langues** (français, anglais, espagnol, allemand,
+  portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et
+  mina) avec
   détection du navigateur, menu des langues, préférence mémorisée, nombres/dates/CSV localisés et
   langue incluse dans le lien de partage.
 - **Dépôt GitHub** : <https://github.com/N3tw0rk-Sh4d0w/Ohmio>.
@@ -78,9 +79,9 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 
 ### 3. Confort, mobilité et PWA
 
-- **Interface multilingue (11 langues)** : **Français**, **English**, **Español**, **Deutsch**,
+- **Interface multilingue (14 langues)** : **Français**, **English**, **Español**, **Deutsch**,
   **Português (Brasil)**, **Italiano**, **简体中文**, **日本語**, **한국어**, **Русский**,
-  **हिन्दी**. La langue initiale est détectée depuis le navigateur ; le bouton de la barre
+  **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue initiale est détectée depuis le navigateur ; le bouton de la barre
   supérieure ouvre un menu affichant les noms natifs et la sélection est mémorisée localement.
   Textes, modales, messages d'erreur, titres CSV, dates et nombres suivent la langue active,
   avec mise à jour de l'attribut `<html lang>`, du titre et de la description de la page.
@@ -199,9 +200,9 @@ En résumé :
   virgule ou point. Suffixes : `p`, `n`, `µ/u`, `m`, `k/K`, `M`, `G`, `T`.
 - Validations : valeurs strictement positives, `Vout < VCC`, tolérances R1/R2 dans `[0, 100 %[`,
   tolérance VCC dans `[0, 100 %]`, `R min ≤ R max`.
-- 35 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
+- 36 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
   (charge, Thévenin, puissances, pire cas, RSS), la simulation Monte-Carlo, la synthèse
-  (contraintes, tri, doublons) et les catalogues de traduction (11 langues, placeholders et
+  (contraintes, tri, doublons) et les catalogues de traduction (14 langues, placeholders et
   détection de langue).
 
 ### Formules clés
@@ -352,8 +353,8 @@ src/
     synthesis.ts              recherche inverse, classement, dédoublonnage
     colors.ts                 code couleur 4/5 anneaux
     format.ts                 affichage localisé (virgule/point, signes)
-    i18n.svelte.ts            langue active (11 langues), chargement, formats locaux
-    locales/                  dictionnaires de traduction (en, es, de, pt, it, zh, ja, ko, ru, hi)
+    i18n.svelte.ts            langue active (14 langues), chargement, formats locaux
+    locales/                  dictionnaires de traduction (en, es, de, pt, it, zh, ja, ko, ru, hi, fon, yo, gej)
     export.ts                 export CSV localisé (calcul et synthèse)
     share.ts                  encodage/décodage du lien de partage
     appState.svelte.ts        état réactif partagé, historique local

@@ -17,6 +17,9 @@ import jaDict from '../src/lib/locales/ja';
 import koDict from '../src/lib/locales/ko';
 import ruDict from '../src/lib/locales/ru';
 import hiDict from '../src/lib/locales/hi';
+import fonDict from '../src/lib/locales/fon';
+import yoDict from '../src/lib/locales/yo';
+import gejDict from '../src/lib/locales/gej';
 import {
   setLocale,
   t,
@@ -38,6 +41,9 @@ const DICTIONARIES: Record<Exclude<Locale, 'fr'>, Record<string, string>> = {
   ko: koDict,
   ru: ruDict,
   hi: hiDict,
+  fon: fonDict,
+  yo: yoDict,
+  gej: gejDict,
 };
 
 const placeholders = (text: string): string[] =>
@@ -46,8 +52,10 @@ const placeholders = (text: string): string[] =>
 describe('i18n — catalogues', () => {
   const keys = Object.keys(enDict);
 
-  it('expose les 11 langues avec leurs métadonnées', () => {
-    expect(LOCALES).toEqual(['fr', 'en', 'es', 'de', 'pt', 'it', 'zh', 'ja', 'ko', 'ru', 'hi']);
+  it('expose les 14 langues avec leurs métadonnées', () => {
+    expect(LOCALES).toEqual([
+      'fr', 'en', 'es', 'de', 'pt', 'it', 'zh', 'ja', 'ko', 'ru', 'hi', 'fon', 'yo', 'gej',
+    ]);
     for (const locale of LOCALES) {
       expect(isLocale(locale)).toBe(true);
       const meta = LOCALE_META[locale];
@@ -126,6 +134,10 @@ describe('i18n — détection de la langue', () => {
     expect(matchLocale('ko-KR')).toBe('ko');
     expect(matchLocale('ru-RU')).toBe('ru');
     expect(matchLocale('hi-IN')).toBe('hi');
+    expect(matchLocale('fon')).toBe('fon');
+    expect(matchLocale('fon-BJ')).toBe('fon');
+    expect(matchLocale('yo-NG')).toBe('yo');
+    expect(matchLocale('gej-TG')).toBe('gej');
     expect(matchLocale('nl-NL')).toBeNull();
     expect(matchLocale('')).toBeNull();
     expect(matchLocale(undefined)).toBeNull();
@@ -162,6 +174,28 @@ describe('i18n — chargement et formats', () => {
     expect(decimalSeparator()).toBe('.');
     expect(csvDelimiter()).toBe(',');
     expect(localizeDecimal('3.30508')).toBe('3.30508');
+    expect(await setLocale('en')).toBe(true);
+  });
+
+  it('charge les langues fon, yoruba et mina avec leurs formats', async () => {
+    expect(await setLocale('yo')).toBe(true);
+    expect(t('Trouver R1 / R2')).toBe('Wá R1 / R2');
+    expect(htmlLang()).toBe('yo');
+    expect(decimalSeparator()).toBe('.');
+    expect(csvDelimiter()).toBe(',');
+    expect(localizeDecimal('3.30508')).toBe('3.30508');
+    expect(await setLocale('fon')).toBe(true);
+    expect(t('Trouver R1 / R2')).toBe('Kpɔ R1 / R2');
+    expect(htmlLang()).toBe('fon');
+    expect(decimalSeparator()).toBe(',');
+    expect(csvDelimiter()).toBe(';');
+    expect(localizeDecimal('3.30508')).toBe('3,30508');
+    expect(await setLocale('gej')).toBe(true);
+    expect(t('Trouver R1 / R2')).toBe('Di R1 / R2');
+    expect(htmlLang()).toBe('gej');
+    expect(decimalSeparator()).toBe(',');
+    expect(csvDelimiter()).toBe(';');
+    expect(localizeDecimal('3.30508')).toBe('3,30508');
     expect(await setLocale('en')).toBe(true);
   });
 

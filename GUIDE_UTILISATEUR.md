@@ -50,7 +50,7 @@ La barre supérieure contient :
 - **Partage** (icône maillons) : copie dans le presse-papiers un lien encodant toute la
   configuration active (onglet, saisies, tolérances, thème, langue, précision).
 - **Langue** : le bouton à deux lettres de la barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`,
-  `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`) ouvre un menu listant les **11 langues** disponibles en
+  `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`, `FO`, `YO`, `MI`) ouvre un menu listant les **14 langues** disponibles en
   noms natifs. La sélection change toute l'interface : aides, erreurs, dates, nombres et
   exports. La langue initiale suit celle du navigateur ; le choix est mémorisé localement et
   voyage dans le lien de partage.
@@ -272,16 +272,18 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 
 ### 5.3 Langue, thème et précision
 
-- **Langue** : Ohmio est disponible en **11 langues** : français, anglais, espagnol, allemand,
-  portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe et hindi. Le bouton à
-  deux lettres de la barre supérieure ouvre un menu avec les noms natifs (`Français`, `English`,
-  `Español`, `Deutsch`, `Português (Brasil)`, `Italiano`, `简体中文`, `日本語`, `한국어`,
-  `Русский`, `हिन्दी`). La langue change immédiatement l'interface, les aides, les erreurs et les
+- **Langue** : Ohmio est disponible en **14 langues** : français, anglais, espagnol, allemand,
+  portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et
+  mina. Le bouton à deux lettres de la barre supérieure ouvre un menu avec les noms natifs
+  (`Français`, `English`, `Español`, `Deutsch`, `Português (Brasil)`, `Italiano`, `简体中文`,
+  `日本語`, `한국어`, `Русский`, `हिन्दी`, `Fɔngbè`, `Yorùbá`, `Mina`). La langue change
+  immédiatement l'interface, les aides, les erreurs et les
   exports. Au premier lancement, elle suit celle du navigateur ; le choix est ensuite conservé
   sur l'appareil et voyage dans le lien de partage.
 - **Nombres et dates** : les décimales utilisent la virgule en français, espagnol, allemand,
-  portugais, italien et russe (`3,30508 V`), le point en anglais, chinois, japonais, coréen et
-  hindi (`3.30508 V`). Les dates de l'historique et des exports suivent la locale active.
+  portugais, italien, russe, fon et mina (`3,30508 V`), le point en anglais, chinois, japonais,
+  coréen, hindi et yoruba (`3.30508 V`). Les dates de l'historique et des exports suivent la
+  locale active.
 - **Thème** : le bouton thème alterne clair / sombre ; la préférence est mémorisée.
 - **Précision** : le réglage (4 à 12 chiffres significatifs) s'applique à l'affichage des
   résultats et des valeurs normalisées. Les calculs internes ne sont jamais arrondis.
@@ -293,9 +295,9 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 - **Synthèse → CSV** : contexte (VCC, cible, série, charge, bornes, tolérances, tri) puis une
   ligne par paire : rang, R1, R2, R1+R2, Vout nominale, bornes pire cas, erreur nominale, écart
   pire cas, Rth, courant total, puissance totale.
-- Format adapté à la langue active : en **français, espagnol, allemand, portugais, italien et
-  russe**, séparateur `;` et décimales à virgule ; en **anglais, chinois simplifié, japonais,
-  coréen et hindi**, séparateur `,` et décimales à point. Le fichier est encodé en UTF-8 avec
+- Format adapté à la langue active : en **français, espagnol, allemand, portugais, italien,
+  russe, fon et mina**, séparateur `;` et décimales à virgule ; en **anglais, chinois simplifié,
+  japonais, coréen, hindi et yoruba**, séparateur `,` et décimales à point. Le fichier est encodé en UTF-8 avec
   BOM pour une ouverture directe dans un tableur.
 
 ### 5.5 Installation PWA et hors-ligne
@@ -481,9 +483,10 @@ pouvez couper le réseau et recharger la page : tout continue de fonctionner. Le
 sont prises en compte à la prochaine visite.
 
 **Ohmio est-il disponible dans d'autres langues ?**
-Oui, en **11 langues** : français, anglais, espagnol, allemand, portugais du Brésil, italien,
-chinois simplifié, japonais, coréen, russe et hindi. Cliquez sur le bouton à deux lettres de la
-barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`, `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`) pour ouvrir le
+Oui, en **14 langues** : français, anglais, espagnol, allemand, portugais du Brésil, italien,
+chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et mina. Cliquez sur le bouton à
+deux lettres de la barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`, `IT`, `ZH`, `JA`, `KO`, `RU`,
+`HI`, `FO`, `YO`, `MI`) pour ouvrir le
 menu et choisir la langue par son nom natif. Toute l'interface, les aides, les messages d'erreur,
 les dates, les nombres et les exports CSV suivent la langue choisie. Le choix est mémorisé et
 inclus dans le lien de partage ; au premier lancement, la langue du navigateur est utilisée.
@@ -502,6 +505,6 @@ utilisée dans les calculs.
 
 **Comment exporter mes résultats ?**
 Utilisez **Export CSV** dans le calcul détaillé ou **CSV** dans la synthèse. Le fichier s'ouvre
-directement dans un tableur : en français, espagnol, allemand, portugais, italien et russe,
-séparateur point-virgule et virgule décimale ; en anglais, chinois simplifié, japonais, coréen
-et hindi, séparateur virgule et point décimal.
+directement dans un tableur : en français, espagnol, allemand, portugais, italien, russe, fon et
+mina, séparateur point-virgule et virgule décimale ; en anglais, chinois simplifié, japonais,
+coréen, hindi et yoruba, séparateur virgule et point décimal.

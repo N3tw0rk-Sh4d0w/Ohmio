@@ -26,7 +26,7 @@
         var meta = document.getElementById('theme-color');
         if (meta) meta.setAttribute('content', dark ? '#11151c' : '#f2f5fb');
         // Applique la langue avant le premier rendu (cohérent avec i18n.svelte.ts).
-        var supported = ['fr', 'en', 'es', 'de', 'pt', 'it', 'zh', 'ja', 'ko', 'ru', 'hi'];
+        var supported = ['fr', 'en', 'es', 'de', 'pt', 'it', 'zh', 'ja', 'ko', 'ru', 'hi', 'fon', 'yo', 'gej'];
         var htmlLangs = {
           fr: 'fr',
           en: 'en',
@@ -39,6 +39,9 @@
           ko: 'ko',
           ru: 'ru',
           hi: 'hi',
+          fon: 'fon',
+          yo: 'yo',
+          gej: 'gej',
         };
         var locale = localStorage.getItem('ohmio-locale') || localStorage.getItem('diviseur-locale');
         if (supported.indexOf(locale) === -1) {

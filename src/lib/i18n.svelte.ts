@@ -39,6 +39,9 @@ const LOADERS: Record<LoadableLocale, () => Promise<{ default: TranslationMap }>
   ko: () => import('./locales/ko'),
   ru: () => import('./locales/ru'),
   hi: () => import('./locales/hi'),
+  fon: () => import('./locales/fon'),
+  yo: () => import('./locales/yo'),
+  gej: () => import('./locales/gej'),
 };
 
 const dictionaries = $state<Partial<Record<Locale, TranslationMap>>>({});

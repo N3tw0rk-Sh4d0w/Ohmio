@@ -1,4 +1,4 @@
-export type Locale = 'fr' | 'en' | 'es' | 'de' | 'pt' | 'it' | 'zh' | 'ja' | 'ko' | 'ru' | 'hi';
+export type Locale = 'fr' | 'en' | 'es' | 'de' | 'pt' | 'it' | 'zh' | 'ja' | 'ko' | 'ru' | 'hi' | 'fon' | 'yo' | 'gej';
 
 export interface LocaleMeta {
   /** Nom natif affiché dans le sélecteur de langue. */
@@ -15,7 +15,7 @@ export interface LocaleMeta {
   csvDelimiter: ',' | ';';
 }
 
-export const LOCALES: Locale[] = ['fr', 'en', 'es', 'de', 'pt', 'it', 'zh', 'ja', 'ko', 'ru', 'hi'];
+export const LOCALES: Locale[] = ['fr', 'en', 'es', 'de', 'pt', 'it', 'zh', 'ja', 'ko', 'ru', 'hi', 'fon', 'yo', 'gej'];
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
   fr: {
@@ -105,6 +105,30 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     htmlLang: 'hi',
     decimal: '.',
     csvDelimiter: ',',
+  },
+  fon: {
+    native: 'Fɔngbè',
+    short: 'FO',
+    intlTag: 'fon-BJ',
+    htmlLang: 'fon',
+    decimal: ',',
+    csvDelimiter: ';',
+  },
+  yo: {
+    native: 'Yorùbá',
+    short: 'YO',
+    intlTag: 'yo-NG',
+    htmlLang: 'yo',
+    decimal: '.',
+    csvDelimiter: ',',
+  },
+  gej: {
+    native: 'Mina',
+    short: 'MI',
+    intlTag: 'gej-TG',
+    htmlLang: 'gej',
+    decimal: ',',
+    csvDelimiter: ';',
   },
 };
 
