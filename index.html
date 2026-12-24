@@ -26,14 +26,36 @@
         var meta = document.getElementById('theme-color');
         if (meta) meta.setAttribute('content', dark ? '#11151c' : '#f2f5fb');
         // Applique la langue avant le premier rendu (cohérent avec i18n.svelte.ts).
+        var supported = ['fr', 'en', 'es', 'de', 'pt', 'it', 'zh', 'ja', 'ko', 'ru', 'hi'];
+        var htmlLangs = {
+          fr: 'fr',
+          en: 'en',
+          es: 'es',
+          de: 'de',
+          pt: 'pt-BR',
+          it: 'it',
+          zh: 'zh-CN',
+          ja: 'ja',
+          ko: 'ko',
+          ru: 'ru',
+          hi: 'hi',
+        };
         var locale = localStorage.getItem('ohmio-locale') || localStorage.getItem('diviseur-locale');
-        if (locale !== 'fr' && locale !== 'en') {
-          locale = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
+        if (supported.indexOf(locale) === -1) {
+          locale = 'en';
+          var navLangs =
+            navigator.languages && navigator.languages.length
+              ? navigator.languages
+              : [navigator.language || ''];
+          for (var i = 0; i < navLangs.length; i++) {
+            var base = String(navLangs[i]).toLowerCase().replace(/_/g, '-').split('-')[0];
+            if (supported.indexOf(base) !== -1) {
+              locale = base;
+              break;
+            }
+          }
         }
-        document.documentElement.lang = locale;
-        if (locale === 'en') {
-          document.title = 'Ohmio — Exact voltage divider calculator';
-        }
+        document.documentElement.lang = htmlLangs[locale] || locale;
       } catch (error) {
         // préférences indisponibles : le thème sombre reste appliqué par défaut
       }

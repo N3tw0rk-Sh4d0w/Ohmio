@@ -1,11 +1,7 @@
 import type { DividerResult } from './divider';
-import { i18nState, localeTag, localizeDecimal, t } from './i18n.svelte';
+import { csvDelimiter, localeTag, localizeDecimal, t } from './i18n.svelte';
 import { formatSignificant, type Rational } from './rational';
 import type { SynthesisCandidate } from './synthesis';
-
-function csvDelimiter(): string {
-  return i18nState.locale === 'en' ? ',' : ';';
-}
 
 function csvCell(value: string | number, delimiter: string): string {
   const text = String(value);

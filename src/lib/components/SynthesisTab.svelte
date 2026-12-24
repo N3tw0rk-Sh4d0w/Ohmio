@@ -276,10 +276,10 @@
 
       <div class="span-2 series-field">
         <div class="field-label-row">
-          <span class="field-label">{t('Série normalisée')}</span>
+          <span class="field-label">{t('Série normalisée (norme CEI 60063)')}</span>
           <InfoTip {...helpSeries()} />
         </div>
-        <div class="series-picker" role="group" aria-label={t('Série normalisée')}>
+        <div class="series-picker" role="group" aria-label={t('Série normalisée (norme CEI 60063)')}>
           {#each SERIES_NAMES as s}
             <button
               type="button"

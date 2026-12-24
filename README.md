@@ -9,10 +9,13 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~189 kB de JavaScript (~63 kB gzip) et ~35 kB de CSS (~7,4 kB gzip) au build.
-- **Fiabilité** : cœur de calcul en fractions exactes, 25 tests unitaires automatisés.
-- **Multilingue** : interface en **français et anglais** (détection du navigateur, bascule EN/FR,
-  préférence mémorisée, nombres/dates/CSV localisés et langue incluse dans le lien de partage).
+- **Légèreté** : ~570 kB de JavaScript (~183 kB gzip, principal + 10 dictionnaires de langue) et ~37 kB de CSS (~7,9 kB gzip) au build ;
+  les dictionnaires des 10 autres langues sont découpés en modules chargés à la demande.
+- **Fiabilité** : cœur de calcul en fractions exactes, 35 tests unitaires automatisés.
+- **Multilingue** : interface complète en **11 langues** (français, anglais, espagnol, allemand,
+  portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe et hindi) avec
+  détection du navigateur, menu des langues, préférence mémorisée, nombres/dates/CSV localisés et
+  langue incluse dans le lien de partage.
 - **Dépôt GitHub** : <https://github.com/N3tw0rk-Sh4d0w/Ohmio>.
 
 ## Sommaire
@@ -75,11 +78,15 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 
 ### 3. Confort, mobilité et PWA
 
-- **Interface bilingue français / anglais** : langue détectée depuis le navigateur au premier
-  lancement (français pour un navigateur francophone, anglais sinon), bouton **EN / FR** dans la
-  barre supérieure, préférence mémorisée localement, textes, modales, messages d'erreur, titres
-  CSV, dates et nombres localisés (virgule ou point décimal), attribut `<html lang>` mis à jour.
-  Le dictionnaire anglais est dans `src/lib/i18n.svelte.ts` (facile à étendre).
+- **Interface multilingue (11 langues)** : **Français**, **English**, **Español**, **Deutsch**,
+  **Português (Brasil)**, **Italiano**, **简体中文**, **日本語**, **한국어**, **Русский**,
+  **हिन्दी**. La langue initiale est détectée depuis le navigateur ; le bouton de la barre
+  supérieure ouvre un menu affichant les noms natifs et la sélection est mémorisée localement.
+  Textes, modales, messages d'erreur, titres CSV, dates et nombres suivent la langue active,
+  avec mise à jour de l'attribut `<html lang>`, du titre et de la description de la page.
+  Chaque dictionnaire est un module séparé dans `src/lib/locales/*.ts`, chargé à la demande ;
+  la logique est dans `src/lib/i18n.svelte.ts` et le sélecteur dans
+  `src/lib/components/LanguageMenu.svelte`.
 - Identité visuelle **Ohmio** : marque de pont diviseur stylisée (R1/R2, nœud de sortie cyan et
   piste technique sur fond bleu nuit), déclinée en favicon, icônes PWA 192/512/maskable/Apple et
   icône d'en-tête.
@@ -148,7 +155,7 @@ npm run check     # vérification TypeScript / Svelte
 | `npm run dev` | Serveur Vite avec rechargement à chaud, exposition réseau (`server.host = true`) |
 | `npm run build` | Génère `dist/` avec assets hachés, manifeste et service worker Workbox |
 | `npm run preview` | Sert `dist/` localement (nécessaire pour tester le service worker) |
-| `npm run test` | Lance les 25 tests Vitest (arithmétique exacte, notations, calcul, Monte-Carlo, synthèse) |
+| `npm run test` | Lance les tests Vitest (arithmétique exacte, notations, calcul, Monte-Carlo, synthèse, i18n) |
 | `npm run check` | `svelte-check` (0 erreur / 0 avertissement attendu) |
 
 ## Guide d'utilisation
@@ -192,9 +199,10 @@ En résumé :
   virgule ou point. Suffixes : `p`, `n`, `µ/u`, `m`, `k/K`, `M`, `G`, `T`.
 - Validations : valeurs strictement positives, `Vout < VCC`, tolérances R1/R2 dans `[0, 100 %[`,
   tolérance VCC dans `[0, 100 %]`, `R min ≤ R max`.
-- 25 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
-  (charge, Thévenin, puissances, pire cas, RSS), la simulation Monte-Carlo et la synthèse
-  (contraintes, tri, doublons).
+- 35 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
+  (charge, Thévenin, puissances, pire cas, RSS), la simulation Monte-Carlo, la synthèse
+  (contraintes, tri, doublons) et les catalogues de traduction (11 langues, placeholders et
+  détection de langue).
 
 ### Formules clés
 
@@ -218,7 +226,8 @@ En résumé :
 ## PWA et fonctionnement hors-ligne
 
 - Le build génère `dist/manifest.webmanifest`, `dist/sw.js` et `dist/workbox-*.js` ; le service
-  worker précache Ohmio (HTML, JS, CSS, icônes, manifeste) et sert le tout hors-ligne.
+  worker précache Ohmio (HTML, JS, CSS, icônes, manifeste et dictionnaires de langue) et sert le
+  tout hors-ligne.
 - Pour tester en local : `npm run build && npm run preview`, ouvrir `http://localhost:4173/`,
   laisser le service worker s'installer puis recharger hors-ligne (onglet Réseau → Hors-ligne).
 - Installation : sur PC (Chrome/Edge), icône d'installation dans la barre d'adresse ; sur mobile
@@ -240,32 +249,92 @@ git remote add origin https://github.com/<compte>/<depot>.git
 git push -u origin main
 ```
 
-### Déployer pour tester avec des utilisateurs
+### Déployer Ohmio publiquement (plusieurs utilisateurs)
 
-Le dépôt reste **agnostique de la plateforme** par défaut (build pour la racine `/`). Trois
-chemins simples, tous en **HTTPS** (obligatoire pour l'installation PWA et le service worker sur
-mobile, hors `localhost`) :
+Ohmio est une application **100 % statique** : aucun serveur applicatif, compte, base de données
+ni variable d'environnement n'est nécessaire. Le dossier `dist/` produit par `npm run build`
+contient tout le site (HTML, JS, CSS, icônes, manifeste et service worker). Il suffit de le
+publier sur un hébergement statique en **HTTPS** pour que n'importe qui puisse l'utiliser ou
+l'installer comme PWA sur PC et mobile.
 
-1. **Netlify Drop / Cloudflare Pages (le plus rapide)** : lancer `npm run build`, puis glisser le
-   dossier `dist/` sur <https://app.netlify.com/drop> (ou importer le dépôt dans Cloudflare Pages
-   / Vercel avec `npm run build` et `dist` comme dossier de sortie). Une URL HTTPS est fournie
-   immédiatement : il suffit de l'envoyer aux testeurs.
-2. **GitHub Pages** : si le site est servi dans un sous-dossier
-   `https://<compte>.github.io/Ohmio/`, régler `base: '/Ohmio/'` dans `vite.config.ts`, ainsi que
-   `start_url`, `scope` et les chemins d'icônes du manifeste dans le même fichier, puis
-   reconstruire. Publier ensuite `dist/` (branche `gh-pages` ou action GitHub Pages). Pour un
-   domaine personnalisé ou `<compte>.github.io`, garder `base: '/'`.
-3. **Validation locale avant publication** : `npm run build && npm run preview` sert l'app sur
-   `http://localhost:4173/`. Sur PC, Chrome/Edge proposent l'installation et le hors-ligne
-   fonctionnent ; sur Android, le HTTPS (ou `localhost`) est nécessaire pour que le service
-   worker et l'installation PWA soient autorisés — un simple accès HTTP par l'IP locale du PC ne
-   suffit pas pour tester l'installation sur téléphone.
+#### 1. Préparer et vérifier le build
 
-Une fois l'URL HTTPS en ligne, partagez-la : chaque testeur peut utiliser Ohmio directement dans
-son navigateur ou l'installer via le navigateur (PC : icône d'installation dans la barre
-d'adresse ; Android/iOS : « Installer l'application » / « Ajouter à l'écran d'accueil »). Aucun
-`.exe` ni `.apk` n'est à distribuer. Le bouton **Partage** (maillons) permet aussi d'envoyer un
-lien contenant un calcul précis, langue et thème compris.
+```bash
+npm install
+npm run test
+npm run check
+npm run build
+npm run preview   # contrôle local sur http://localhost:4173/
+```
+
+Le build doit se terminer sans erreur et créer `dist/index.html`, `dist/manifest.webmanifest`,
+`dist/sw.js`, `dist/workbox-*.js` et les assets hachés dans `dist/assets/` (y compris les
+dictionnaires de langue).
+
+#### 2. Choisir un hébergement statique (HTTPS automatique)
+
+- **Cloudflare Pages, Netlify ou Vercel (recommandé pour un site public)** : importer le dépôt
+  GitHub dans la console du fournisseur, choisir le preset Vite / Svelte, indiquer la commande
+  de build `npm run build`, le dossier de sortie `dist` et une version de Node ≥ 20.19
+  (Node 22.12 recommandé). Chaque `git push` sur `main` redéploie automatiquement le site ; un
+  certificat HTTPS est fourni et renouvelé sans configuration.
+- **Netlify Drop (test rapide, sans lier le dépôt)** : après `npm run build`, glisser le dossier
+  `dist/` sur <https://app.netlify.com/drop>. Une URL HTTPS est disponible immédiatement ; on
+  peut ensuite connecter le dépôt pour les mises à jour automatiques.
+- **GitHub Pages** : gratuit et intégré au dépôt. Le plus simple est d'utiliser un dépôt nommé
+  `<compte>.github.io` (URL racine, aucune configuration de chemin) ou un domaine personnalisé,
+  avec `base: '/'` (valeur actuelle). Pour un site dans un sous-dossier
+  `https://<compte>.github.io/Ohmio/`, régler `base: '/Ohmio/'` dans `vite.config.ts` ainsi que
+  `start_url`, `scope` et les chemins d'icônes du manifeste dans le même fichier, reconstruire,
+  puis publier `dist/` (branche `gh-pages` ou GitHub Actions Pages).
+- **Hébergement classique (OVHcloud, Infomaniak, o2switch, serveur nginx/apache…)** : publier le
+  contenu de `dist/` à la racine web en FTP/SFTP, avec un certificat HTTPS (Let's Encrypt). Pour
+  un sous-répertoire, appliquer la même règle `base` que pour GitHub Pages.
+
+Quel que soit l'hébergement, servir les fichiers **à la racine du domaine** est le cas le plus
+simple : aucune modification n'est alors nécessaire. Éviter les hébergements sans HTTPS : le
+service worker et l'installation PWA sont bloqués hors contexte sécurisé (seul `localhost` fait
+exception pour les tests locaux).
+
+#### 3. Partager et vérifier avec les utilisateurs
+
+Envoyer l'URL HTTPS publique (éventuellement un QR code ou un lien de partage `#s=…`). Chaque
+utilisateur ouvre Ohmio dans son navigateur, choisit sa langue, puis peut l'installer :
+
+- PC : Chrome/Edge → icône d'installation dans la barre d'adresse ;
+- Android : Chrome → « Installer l'application » ou « Ajouter à l'écran d'accueil » ;
+- iOS : Safari → Partager → « Sur l'écran d'accueil ».
+
+Aucun `.exe` ni `.apk` n'est à distribuer. Vérifier après déploiement : ouverture de l'URL en
+HTTPS sur mobile et PC, installation PWA, bascule de langue, rechargement hors-ligne (couper le
+réseau après la première visite), copie d'un lien de partage et export CSV. Les utilisateurs ont
+chacun leur historique et leurs préférences dans leur propre navigateur (clés `localStorage`
+`ohmio-*`) : aucune donnée n'est envoyée au serveur, il n'y a donc ni comptes ni base de données
+à gérer.
+
+#### 4. Mises à jour
+
+- Avec un hébergement relié à GitHub (Cloudflare Pages, Netlify, Vercel, GitHub Actions) :
+  pousser sur `main` déclenche le build et la publication ; les visiteurs reçoivent la nouvelle
+  version à leur prochaine connexion (service worker `autoUpdate`).
+- En publication manuelle : relancer `npm run build` puis renvoyer le contenu de `dist/` (ne pas
+  omettre `sw.js`, `manifest.webmanifest` ni `assets/`).
+- En cas de changement de domaine : mettre à jour l'URL partagée ; le fragment `#s=…` reste
+  lisible par la nouvelle version.
+
+#### 5. Domaine personnalisé (optionnel)
+
+Acheter un domaine (ex. `ohmio.example`) et le rattacher au projet Cloudflare Pages, Netlify,
+Vercel ou GitHub Pages ; le certificat HTTPS est alors généré automatiquement. Rien n'est à
+changer dans le code tant que le site est servi à la racine du domaine.
+
+#### Validation locale avant publication
+
+`npm run build && npm run preview` sert l'application sur `http://localhost:4173/`. Sur PC,
+Chrome/Edge proposent l'installation et le hors-ligne fonctionnent ; sur Android, le HTTPS (ou
+`localhost`) est nécessaire pour que le service worker et l'installation PWA soient autorisés —
+un simple accès HTTP par l'IP locale du PC ne suffit pas pour tester l'installation sur
+téléphone.
 
 ## Structure du projet
 
@@ -283,12 +352,13 @@ src/
     synthesis.ts              recherche inverse, classement, dédoublonnage
     colors.ts                 code couleur 4/5 anneaux
     format.ts                 affichage localisé (virgule/point, signes)
-    i18n.svelte.ts            langue active (fr/en), traductions, formats locaux
+    i18n.svelte.ts            langue active (11 langues), chargement, formats locaux
+    locales/                  dictionnaires de traduction (en, es, de, pt, it, zh, ja, ko, ru, hi)
     export.ts                 export CSV localisé (calcul et synthèse)
     share.ts                  encodage/décodage du lien de partage
     appState.svelte.ts        état réactif partagé, historique local
-    components/               onglets, Logo, schéma SVG, champs, modales, code couleur
-tests/                        tests Vitest du cœur de calcul
+    components/               onglets, Logo, schéma SVG, champs, modales, LanguageMenu, code couleur
+tests/                        tests Vitest du cœur de calcul et des catalogues i18n
 public/                       favicon et icônes PWA
 ```
 

@@ -4,9 +4,10 @@
   import CalculatorTab from './lib/components/CalculatorTab.svelte';
   import HelpModal from './lib/components/HelpModal.svelte';
   import HistoryModal from './lib/components/HistoryModal.svelte';
+  import LanguageMenu from './lib/components/LanguageMenu.svelte';
   import Logo from './lib/components/Logo.svelte';
   import SynthesisTab from './lib/components/SynthesisTab.svelte';
-  import { i18nState, t, toggleLocale } from './lib/i18n.svelte';
+  import { htmlLang, i18nState, t } from './lib/i18n.svelte';
   import { applyShareFromLocation, copyShareLink } from './lib/share';
 
   let resolvedTheme = $state<'light' | 'dark'>('dark');
@@ -31,9 +32,9 @@
     }
   }
 
-  onMount(() => {
+  async function restoreSession(): Promise<void> {
     loadHistory();
-    const shared = applyShareFromLocation();
+    const shared = await applyShareFromLocation();
     if (shared) {
       showToast(t('Configuration partagée chargée depuis le lien.'));
     } else {
@@ -46,12 +47,16 @@
         appState.precision = savedPrecision;
       }
     }
+  }
+
+  onMount(() => {
+    void restoreSession();
   });
 
   $effect(() => {
     if (typeof window === 'undefined') return;
     writeStorage('ohmio-locale', i18nState.locale);
-    document.documentElement.lang = i18nState.locale;
+    document.documentElement.lang = htmlLang();
     document.title = t('Ohmio — Calculateur exact de pont diviseur');
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (description) {
@@ -183,15 +188,7 @@
         </svg>
       </button>
 
-      <button
-        type="button"
-        class="icon-btn lang-btn"
-        onclick={toggleLocale}
-        aria-label={t(i18nState.locale === 'fr' ? 'Passer en anglais' : 'Passer en français')}
-        title={t(i18nState.locale === 'fr' ? 'Passer en anglais' : 'Passer en français')}
-      >
-        <span aria-hidden="true">{i18nState.locale === 'fr' ? 'EN' : 'FR'}</span>
-      </button>
+      <LanguageMenu />
 
       <button
         type="button"

@@ -6,7 +6,13 @@ import {
   type Tab,
   type ThemePref,
 } from './appState.svelte';
-import { i18nState, isLocale, t, type Locale } from './i18n.svelte';
+import {
+  i18nState,
+  isLocale,
+  setLocale,
+  t,
+  type Locale,
+} from './i18n.svelte';
 import { SERIES_NAMES, type SeriesName } from './series';
 import type { SynthesisSort } from './synthesis';
 
@@ -56,7 +62,7 @@ export function buildShareUrl(): string {
   return url.toString();
 }
 
-export function applyShareFromLocation(): boolean {
+export async function applyShareFromLocation(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   const hash = window.location.hash.replace(/^#/, '');
   const match = /(?:^|&)s=([^&]+)/.exec(hash);
@@ -79,7 +85,7 @@ export function applyShareFromLocation(): boolean {
       appState.theme = decoded.theme;
     }
     if (isLocale(decoded.locale)) {
-      i18nState.locale = decoded.locale;
+      await setLocale(decoded.locale);
     }
     if (typeof decoded.precision === 'number' && PRECISIONS.includes(decoded.precision)) {
       appState.precision = decoded.precision;

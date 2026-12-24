@@ -49,11 +49,11 @@ La barre supérieure contient :
   indiquant leur nombre.
 - **Partage** (icône maillons) : copie dans le presse-papiers un lien encodant toute la
   configuration active (onglet, saisies, tolérances, thème, langue, précision).
-- **Langue** (bouton `EN` / `FR`) : bascule toute l'interface entre le français et l'anglais.
-  Le bouton affiche la langue vers laquelle on bascule (`EN` en français, `FR` en anglais).
-  La langue initiale est détectée depuis le navigateur (français pour un navigateur francophone,
-  anglais sinon), puis le choix est mémorisé localement. Les modales, messages d'erreur, dates,
-  nombres, en-têtes CSV et l'attribut `lang` de la page suivent la langue active.
+- **Langue** : le bouton à deux lettres de la barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`,
+  `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`) ouvre un menu listant les **11 langues** disponibles en
+  noms natifs. La sélection change toute l'interface : aides, erreurs, dates, nombres et
+  exports. La langue initiale suit celle du navigateur ; le choix est mémorisé localement et
+  voyage dans le lien de partage.
 - **Thème** (soleil / lune) : bascule entre thème clair et thème sombre. Le thème suit par défaut
   la préférence du système ; le choix manuel est mémorisé.
 
@@ -74,7 +74,7 @@ approchent le mieux une tension de sortie cible.
 | --- | --- | --- |
 | **Tension d'entrée VCC** | Tension appliquée en haut du pont (entre VCC et GND). | En volts (symbole V). Strictement positive. Ex. : `5`, `3.7`, `12`. |
 | **Tension de sortie cible** | Tension souhaitée au point milieu (entre R2 et GND). | En volts. Strictement positive et **strictement inférieure à VCC**. |
-| **Série normalisée** | Famille de valeurs normalisées CEI 60063 dans laquelle chercher. | **E6** (6 valeurs/décade, ±20 % typique), **E12** (±10 %), **E24** (±5 %), **E48** (±2 %), **E96** (±1 %). Plus la série est fine, plus le choix est précis mais plus le nombre de paires testées augmente. |
+| **Série normalisée (norme CEI 60063)** | Famille de valeurs normalisées CEI 60063 dans laquelle chercher. | **E6** (6 valeurs/décade, ±20 % typique), **E12** (±10 %), **E24** (±5 %), **E48** (±2 %), **E96** (±1 %). Plus la série est fine, plus le choix est précis mais plus le nombre de paires testées augmente. |
 | **Tolérance R1** | Tolérance constructeur de R1 en pourcentage. | Ex. `5` pour ±5 %, `1` pour ±1 %, `0` si idéale. Doit être dans `[0, 100 %[`. |
 | **Tolérance R2** | Tolérance constructeur de R2 en pourcentage. | Même règles. Peut différer de celle de R1. |
 | **Tolérance VCC** | Variation possible de la tension d'entrée en pourcentage. | Ex. `0` pour une alimentation idéale, `5` pour ±5 %. Doit être dans `[0, 100 %]`. |
@@ -272,13 +272,16 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 
 ### 5.3 Langue, thème et précision
 
-- **Langue** : Ohmio est disponible en **français** et en **anglais**. Le bouton `EN` / `FR`
-  de la barre supérieure change instantanément l'interface, les aides, les erreurs et les exports.
-  Au premier lancement, la langue suit celle du navigateur ; le choix est ensuite conservé sur
-  l'appareil et voyage dans le lien de partage.
-- **Nombres et dates** : en français, les décimales utilisent la virgule (`3,30508 V`) ; en
-  anglais, le point (`3.30508 V`). Les dates de l'historique et des exports suivent la locale
-  active.
+- **Langue** : Ohmio est disponible en **11 langues** : français, anglais, espagnol, allemand,
+  portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe et hindi. Le bouton à
+  deux lettres de la barre supérieure ouvre un menu avec les noms natifs (`Français`, `English`,
+  `Español`, `Deutsch`, `Português (Brasil)`, `Italiano`, `简体中文`, `日本語`, `한국어`,
+  `Русский`, `हिन्दी`). La langue change immédiatement l'interface, les aides, les erreurs et les
+  exports. Au premier lancement, elle suit celle du navigateur ; le choix est ensuite conservé
+  sur l'appareil et voyage dans le lien de partage.
+- **Nombres et dates** : les décimales utilisent la virgule en français, espagnol, allemand,
+  portugais, italien et russe (`3,30508 V`), le point en anglais, chinois, japonais, coréen et
+  hindi (`3.30508 V`). Les dates de l'historique et des exports suivent la locale active.
 - **Thème** : le bouton thème alterne clair / sombre ; la préférence est mémorisée.
 - **Précision** : le réglage (4 à 12 chiffres significatifs) s'applique à l'affichage des
   résultats et des valeurs normalisées. Les calculs internes ne sont jamais arrondis.
@@ -290,9 +293,10 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 - **Synthèse → CSV** : contexte (VCC, cible, série, charge, bornes, tolérances, tri) puis une
   ligne par paire : rang, R1, R2, R1+R2, Vout nominale, bornes pire cas, erreur nominale, écart
   pire cas, Rth, courant total, puissance totale.
-- Format adapté à la langue active : en **français**, séparateur `;` et décimales à virgule ;
-  en **anglais**, séparateur `,` et décimales à point. Le fichier est encodé en UTF-8 avec BOM
-  pour une ouverture directe dans un tableur.
+- Format adapté à la langue active : en **français, espagnol, allemand, portugais, italien et
+  russe**, séparateur `;` et décimales à virgule ; en **anglais, chinois simplifié, japonais,
+  coréen et hindi**, séparateur `,` et décimales à point. Le fichier est encodé en UTF-8 avec
+  BOM pour une ouverture directe dans un tableur.
 
 ### 5.5 Installation PWA et hors-ligne
 
@@ -308,8 +312,12 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   directement par le navigateur (Chrome/Edge sur PC, Chrome sur Android, Safari sur iOS). Sur
   Android, il faut donc une URL **HTTPS** (ou `localhost`) ; une fois sur cette adresse, choisir
   « Installer l'application » ou « Ajouter à l'écran d'accueil ».
-- Pour tester avec d'autres personnes, déployez le contenu de `dist/` sur un hébergement HTTPS
-  (Netlify Drop, Cloudflare Pages, Vercel, GitHub Pages) puis partagez l'URL.
+- Pour rendre Ohmio public et l'utiliser à plusieurs, déployez le contenu de `dist/` sur un
+  hébergement statique **HTTPS** (Cloudflare Pages, Netlify, Vercel, GitHub Pages ou hébergement
+  classique) puis partagez l'URL. Chaque utilisateur garde ses propres préférences et son
+  historique dans son navigateur ; aucun serveur ni compte n'est nécessaire. Les étapes
+  détaillées (build, hébergement, domaine personnalisé, mises à jour, vérifications) sont dans
+  le [README](./README.md#déployer-ohmio-publiquement-plusieurs-utilisateurs).
 
 ## 6. Saisies acceptées
 
@@ -472,11 +480,13 @@ Après le premier chargement (ou installation), un service worker met Ohmio en c
 pouvez couper le réseau et recharger la page : tout continue de fonctionner. Les mises à jour
 sont prises en compte à la prochaine visite.
 
-**Ohmio est-il disponible en anglais ?**
-Oui : cliquez sur le bouton `EN` (ou `FR`) dans la barre supérieure. Toute l'interface, les
-aides, les messages d'erreur, les dates, les nombres et les exports CSV suivent la langue choisie.
-Le choix est mémorisé et inclus dans le lien de partage ; au premier lancement, la langue du
-navigateur est utilisée.
+**Ohmio est-il disponible dans d'autres langues ?**
+Oui, en **11 langues** : français, anglais, espagnol, allemand, portugais du Brésil, italien,
+chinois simplifié, japonais, coréen, russe et hindi. Cliquez sur le bouton à deux lettres de la
+barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`, `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`) pour ouvrir le
+menu et choisir la langue par son nom natif. Toute l'interface, les aides, les messages d'erreur,
+les dates, les nombres et les exports CSV suivent la langue choisie. Le choix est mémorisé et
+inclus dans le lien de partage ; au premier lancement, la langue du navigateur est utilisée.
 
 **Peut-on installer Ohmio sur Android sans télécharger d'APK ?**
 Oui. Ohmio est une **PWA** : une fois la page ouverte en **HTTPS** (ou sur `localhost`) dans
@@ -492,5 +502,6 @@ utilisée dans les calculs.
 
 **Comment exporter mes résultats ?**
 Utilisez **Export CSV** dans le calcul détaillé ou **CSV** dans la synthèse. Le fichier s'ouvre
-directement dans un tableur : en français, séparateur point-virgule et virgule décimale ; en
-anglais, séparateur virgule et point décimal.
+directement dans un tableur : en français, espagnol, allemand, portugais, italien et russe,
+séparateur point-virgule et virgule décimale ; en anglais, chinois simplifié, japonais, coréen
+et hindi, séparateur virgule et point décimal.
