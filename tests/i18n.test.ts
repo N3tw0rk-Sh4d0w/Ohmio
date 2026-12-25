@@ -3,6 +3,7 @@ import {
   LOCALES,
   LOCALE_META,
   detectLocaleFrom,
+  hasSavedLocale,
   isLocale,
   matchLocale,
   type Locale,
@@ -150,6 +151,16 @@ describe('i18n — détection de la langue', () => {
     expect(detectLocaleFrom(['ar-SA', 'pt-BR'], undefined)).toBe('en');
     expect(detectLocaleFrom([], null)).toBe('en');
     expect(detectLocaleFrom(undefined, 'zh')).toBe('zh');
+  });
+
+  it('détecte une langue déjà enregistrée pour ne pas la redemander', () => {
+    expect(hasSavedLocale('fr')).toBe(true);
+    expect(hasSavedLocale('en')).toBe(true);
+    expect(hasSavedLocale('gej')).toBe(true);
+    expect(hasSavedLocale(null)).toBe(false);
+    expect(hasSavedLocale(undefined)).toBe(false);
+    expect(hasSavedLocale('xx')).toBe(false);
+    expect(hasSavedLocale('')).toBe(false);
   });
 });
 

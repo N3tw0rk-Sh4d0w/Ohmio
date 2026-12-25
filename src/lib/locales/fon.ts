@@ -431,7 +431,6 @@ const FON: Record<string, string> = {
   "Impossible de charger cette langue.": "Gbè élɔ́ kò sixu hɛn ǎ.",
   "Le pont diviseur de tension, en toute précision.": "Pont diviseur tension tɔn, kple précision bliboa.",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "Calcul Vout kpodo fractions exactes kpo, kpɔ tolérances pire cas lɛ, bo mɔ couples R1/R2 e è sɔ ɖó ɖoɖo nu le CEI 60063 nu lɛ é — hors-ligne, ɖó PC kpo mobile kpo jí.",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "Interface ɔ, alɔdó lɛ kpo exports lɛ kpo nɔ trɔ́ ɖó choix towe nu enumake.",
   "Ouvrir le calculateur": "Hùn calculateur ɔ",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "E sixu sɔ ɖó · é nɔ w’azɔ̌ hors-ligne · données ɖěbǔ kò nɔ yì ǎ",
   "Ce que fait Ohmio": "Nǔ e Ohmio nɔ wɔ é",
@@ -452,6 +451,10 @@ const FON: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "È nɔ hɛn choix towe ɖó ɖó mɔ̃ élɔ́ jí.",
   "Prêt à calculer ?": "A setán na calcul wɔwɔ à?",
   "Retour à l’accueil": "Padà ɖò accueil mɛ",
+  "Démo interactive": "Démo interactive",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Súnsún R1, R2 kpo tolérances lɛ kpo: nǔ lɛ bi ɖé akɔnta ɖé ɖó enumake.",
+  "Ouvrir avec ces valeurs": "Hùn kpodo valeurs e lɛ é kpo",
+  "Installer l’application": "Sɔ application ɔ ɖo mɔ̃ ŋu",
 };
 
 export default FON;

@@ -431,7 +431,6 @@ const RU: Record<string, string> = {
   "Impossible de charger cette langue.": "Не удалось загрузить этот язык.",
   "Le pont diviseur de tension, en toute précision.": "Делитель напряжения — с полной точностью.",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "Рассчитывайте Vout в точных дробях, исследуйте допуски в наихудшем случае и находите стандартные пары R1/R2 по IEC 60063 — офлайн, на ПК и мобильных.",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "Интерфейс, справка и экспорт мгновенно адаптируются к вашему выбору.",
   "Ouvrir le calculateur": "Открыть калькулятор",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "Устанавливается · работает офлайн · данные не отправляются",
   "Ce que fait Ohmio": "Что умеет Ohmio",
@@ -452,6 +451,10 @@ const RU: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "Ваш выбор сохраняется на этом устройстве.",
   "Prêt à calculer ?": "Готовы к расчёту?",
   "Retour à l’accueil": "Вернуться на главную",
+  "Démo interactive": "Интерактивная демонстрация",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Перемещайте R1, R2 и допуски — всё пересчитывается мгновенно.",
+  "Ouvrir avec ces valeurs": "Открыть с этими значениями",
+  "Installer l’application": "Установить приложение",
 };
 
 export default RU;

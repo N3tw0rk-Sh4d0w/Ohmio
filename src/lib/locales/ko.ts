@@ -431,7 +431,6 @@ const KO: Record<string, string> = {
   "Impossible de charger cette langue.": "이 언어를 불러올 수 없습니다.",
   "Le pont diviseur de tension, en toute précision.": "전압 분배기를 정밀하게.",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "정확한 분수로 Vout을 계산하고, 최악의 허용 오차를 살펴보고, IEC 60063 표준 R1/R2 쌍을 찾아보세요 — 오프라인, PC 및 모바일 지원.",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "인터페이스, 도움말, 내보내기가 선택한 언어에 즉시 맞춰집니다.",
   "Ouvrir le calculateur": "계산기 열기",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "설치 가능 · 오프라인 작동 · 데이터 전송 없음",
   "Ce que fait Ohmio": "Ohmio의 기능",
@@ -452,6 +451,10 @@ const KO: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "선택한 언어는 이 기기에 저장됩니다.",
   "Prêt à calculer ?": "계산할 준비가 되셨나요?",
   "Retour à l’accueil": "홈으로 돌아가기",
+  "Démo interactive": "인터랙티브 데모",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "R1, R2, 허용 오차를 움직이면 모든 결과가 즉시 다시 계산됩니다.",
+  "Ouvrir avec ces valeurs": "이 값으로 열기",
+  "Installer l’application": "앱 설치",
 };
 
 export default KO;

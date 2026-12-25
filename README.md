@@ -9,16 +9,18 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~735 kB de JavaScript (~231 kB gzip, principal + 13 dictionnaires de langue) et ~46 kB de CSS (~9,1 kB gzip) au build ;
+- **Légèreté** : ~748 kB de JavaScript (~237 kB gzip, principal + 13 dictionnaires de langue) et ~52 kB de CSS (~9,9 kB gzip) au build ;
   les dictionnaires des 13 autres langues sont découpés en modules chargés à la demande.
-- **Fiabilité** : cœur de calcul en fractions exactes, 38 tests unitaires automatisés.
+- **Fiabilité** : cœur de calcul en fractions exactes, 39 tests unitaires automatisés.
 - **Multilingue** : interface complète en **14 langues** (français, anglais, espagnol, allemand,
   portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et
-  mina) avec l'anglais par défaut, choix de la langue dès la page d'accueil, menu des langues,
-  préférence mémorisée, nombres/dates/CSV localisés et langue incluse dans le lien de partage.
-- **Page d'accueil** : `/` présente l'utilité et les fonctionnalités d'Ohmio et permet de choisir
-  la langue ; `/app` ouvre le calculateur. Les liens de partage `#s=…` ouvrent directement le
-  calculateur.
+  mina) avec l'anglais par défaut, choix de la langue proposé uniquement au premier passage sur
+  la page d'accueil, menu des langues dans les barres supérieures, préférence mémorisée,
+  nombres/dates/CSV localisés et langue incluse dans le lien de partage.
+- **Page d'accueil** : `/` présente l'utilité et les fonctionnalités d'Ohmio et embarque une
+  **démo interactive** (VCC, R1/R2 en série E24, tolérance, Vout exact en fraction, plage pire cas)
+  dont les valeurs s'ouvrent directement dans le calculateur ; `/app` ouvre le calculateur. Les
+  liens de partage `#s=…` ouvrent directement le calculateur.
 - **Dépôt GitHub** : <https://github.com/N3tw0rk-Sh4d0w/Ohmio>.
 
 ## Sommaire
@@ -82,15 +84,22 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 ### 3. Confort, mobilité et PWA
 
 - **Page d'accueil et navigation** : la page d'accueil (`/`) explique l'utilité d'Ohmio, résume
-  ses fonctionnalités et affiche les 14 langues ; elle s'ouvre en **anglais** par défaut. Le
-  bouton **Ouvrir le calculateur** mène à `/app`, tandis que le logo Ohmio ramène à l'accueil. Le
-  routage est géré côté client (`src/lib/route.ts`) avec repli SPA côté hébergement ; les liens
-  `#s=…` ouvrent directement le calculateur, et la configuration partagée est chargée aussitôt.
+  ses fonctionnalités et propose une **démo interactive** utilisant le vrai moteur de calcul :
+  source VCC (3,3 V à 24 V), curseurs R1/R2 sur les valeurs E24, curseur de tolérance (± 0 à 10 %),
+  schéma animé, Vout nominal en fraction exacte, plage pire cas et bouton **Ouvrir avec ces
+  valeurs** qui préremplit le calculateur. Elle s'ouvre en **anglais** par défaut. Au premier
+  passage, le sélecteur des 14 langues est présenté en tête de page ; une fois un choix effectué
+  (ou dès qu'une préférence est déjà enregistrée), il n'est plus redemandé et la langue reste
+  modifiable via le menu compact de la barre supérieure. Le bouton **Ouvrir le calculateur** mène
+  à `/app`, tandis que le logo Ohmio ramène à l'accueil. Le routage est géré côté client
+  (`src/lib/route.ts`) avec repli SPA côté hébergement ; les liens `#s=…` ouvrent directement le
+  calculateur, et la configuration partagée est chargée aussitôt.
 - **Interface multilingue (14 langues)** : **Français**, **English**, **Español**, **Deutsch**,
   **Português (Brasil)**, **Italiano**, **简体中文**, **日本語**, **한국어**, **Русский**,
-  **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue se choisit dès la page d'accueil ou via
-  le bouton de la barre supérieure, qui ouvre un menu affichant les noms natifs ; la sélection
-  est mémorisée localement (`ohmio-locale`).
+  **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue se choisit au premier passage sur la
+  page d'accueil ou à tout moment via le bouton de la barre supérieure, qui ouvre un menu
+  affichant les noms natifs ; la sélection est mémorisée localement (`ohmio-locale`) et le
+  sélecteur d'accueil disparaît définitivement.
   Textes, modales, messages d'erreur, titres CSV, dates et nombres suivent la langue active,
   avec mise à jour de l'attribut `<html lang>`, du titre et de la description de la page.
   Chaque dictionnaire est un module séparé dans `src/lib/locales/*.ts`, chargé à la demande ;
@@ -208,7 +217,7 @@ En résumé :
   virgule ou point. Suffixes : `p`, `n`, `µ/u`, `m`, `k/K`, `M`, `G`, `T`.
 - Validations : valeurs strictement positives, `Vout < VCC`, tolérances R1/R2 dans `[0, 100 %[`,
   tolérance VCC dans `[0, 100 %]`, `R min ≤ R max`.
-- 38 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
+- 39 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
   (charge, Thévenin, puissances, pire cas, RSS), la simulation Monte-Carlo, la synthèse
   (contraintes, tri, doublons), les catalogues de traduction (14 langues, placeholders et
   langue par défaut) ainsi que le routage accueil / calculateur et les liens de partage.
@@ -286,8 +295,15 @@ dictionnaires de langue).
 - **Cloudflare Workers (configuration incluse)** : `wrangler.jsonc` publie le dossier `dist/`
   comme assets statiques avec repli SPA (`not_found_handling: "single-page-application"`), ce qui
   permet d'ouvrir directement `/app` et les liens partagés à la racine. Commande de build
-  `npm run build`, commande de déploiement `npx wrangler deploy`, Node 22.12 recommandé. Chaque
-  `git push` sur `main` redéploie automatiquement le site via Cloudflare Workers Builds.
+  `npm run build`, commande de déploiement manuel `npx wrangler deploy`, Node 22.12 recommandé.
+  Chaque `git push` sur `main` redéploie automatiquement le site via Cloudflare Workers Builds
+  (compter environ une minute après le push ; vérifier ensuite l'URL publique et vider le cache
+  du service worker en rechargeant la page). L'URL `*.workers.dev` générée a la forme
+  `<nom-du-worker>.<sous-domaine-du-compte>.workers.dev` : avec `"name": "ohmio"` et le
+  sous-domaine `nelsonlevide0`, elle vaut <https://ohmio.nelsonlevide0.workers.dev>. Le suffixe
+  `workers.dev` appartient à Cloudflare : il n'est pas possible de créer un Worker à l'adresse
+  exacte `https://ohmio.workers.dev` sans posséder le domaine `workers.dev`. On garde donc l'URL
+  workers.dev ou on rattache un domaine personnalisé (voir plus bas).
 - **Cloudflare Pages, Netlify ou Vercel** : importer le dépôt GitHub dans la console du
   fournisseur, choisir le preset Vite / Svelte, indiquer la commande de build `npm run build`,
   le dossier de sortie `dist` et une version de Node ≥ 20.19 (Node 22.12 recommandé). Chaque
@@ -340,8 +356,11 @@ chacun leur historique et leurs préférences dans leur propre navigateur (clés
 #### 5. Domaine personnalisé (optionnel)
 
 Acheter un domaine (ex. `ohmio.example`) et le rattacher au projet Cloudflare Pages, Netlify,
-Vercel ou GitHub Pages ; le certificat HTTPS est alors généré automatiquement. Rien n'est à
-changer dans le code tant que le site est servi à la racine du domaine.
+Vercel ou GitHub Pages ; le certificat HTTPS est alors généré automatiquement. Sur Cloudflare
+Workers, ouvrir le Worker `ohmio` → **Settings** → **Domains & Routes** → **Add** →
+**Custom Domain** et saisir le domaine (les enregistrements DNS sont créés automatiquement si le
+domaine est hébergé chez Cloudflare). Rien n'est à changer dans le code tant que le site est
+servi à la racine du domaine.
 
 #### Validation locale avant publication
 

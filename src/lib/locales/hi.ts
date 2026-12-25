@@ -431,7 +431,6 @@ const HI: Record<string, string> = {
   "Impossible de charger cette langue.": "इस भाषा को लोड नहीं किया जा सका।",
   "Le pont diviseur de tension, en toute précision.": "वोल्टेज डिवाइडर, पूरी सटीकता के साथ।",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "सटीक भिन्नों से Vout की गणना करें, सबसे खराब स्थिति के सहनशीलता देखें और IEC 60063 मानक R1/R2 जोड़े खोजें — ऑफ़लाइन, PC और मोबाइल पर।",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "इंटरफ़ेस, सहायता और निर्यात आपकी पसंद के अनुसार तुरंत बदल जाते हैं।",
   "Ouvrir le calculateur": "कैलकुलेटर खोलें",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "इंस्टॉल करने योग्य · ऑफ़लाइन काम करता है · कोई डेटा नहीं भेजा जाता",
   "Ce que fait Ohmio": "Ohmio क्या करता है",
@@ -452,6 +451,10 @@ const HI: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "आपकी पसंद इस डिवाइस पर सहेजी जाती है।",
   "Prêt à calculer ?": "गणना के लिए तैयार हैं?",
   "Retour à l’accueil": "होम पर वापस जाएँ",
+  "Démo interactive": "इंटरैक्टिव डेमो",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "R1, R2 और सहनशीलता खिसकाएँ: सब कुछ तुरंत दोबारा गणना होता है।",
+  "Ouvrir avec ces valeurs": "इन मानों के साथ खोलें",
+  "Installer l’application": "ऐप इंस्टॉल करें",
 };
 
 export default HI;

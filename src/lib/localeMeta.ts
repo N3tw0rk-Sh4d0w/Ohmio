@@ -136,6 +136,11 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as string[]).includes(value);
 }
 
+/** Indique si une langue a déjà été enregistrée sur cet appareil. */
+export function hasSavedLocale(saved: string | null | undefined): boolean {
+  return isLocale(saved);
+}
+
 /**
  * Associe une balise de navigateur (ex. « pt-BR », « zh-Hans-CN ») à une langue
  * prise en charge. Renvoie null si aucune correspondance.

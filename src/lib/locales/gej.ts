@@ -431,7 +431,6 @@ const GEJ: Record<string, string> = {
   "Impossible de charger cette langue.": "Mate ŋu ahe gbè sia o.",
   "Le pont diviseur de tension, en toute précision.": "Tɔdzisasrã mama, le pɛpɛpɛ bliboa me.",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "Ɖo akɔnta Vout kple fractions pɛpɛpɛ, kpɔ tolérances pire cas, eye nàkpɔ eve R1/R2 siwo wowɔ ɖe ɖoɖo nu le CEI 60063 nu — hors-ligne, le PC kple fɔn kple asi dzi.",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "Interface la, kpekpeɖeŋuwo kple exports la trɔna ɖe choices wò la nu enumake.",
   "Ouvrir le calculateur": "Ʋu akɔntabubumɔ̃ la",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "Woatɔe ɖo · ewɔa dɔ hors-ligne · womedea données aɖeke ɖa o",
   "Ce que fait Ohmio": "Nusi Ohmio wɔna",
@@ -452,6 +451,10 @@ const GEJ: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "Wodzraa choices wò la ɖo ɖe mɔ̃ sia dzi.",
   "Prêt à calculer ?": "Èdi be nàdze akɔntabubu gɔme à?",
   "Retour à l’accueil": "Trɔ yi home",
+  "Démo interactive": "Demo interactif",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Hé R1, R2 kple tolérances la: nu sia nu gbugbɔ akɔnta enumake.",
+  "Ouvrir avec ces valeurs": "Ʋu kple valeurs siawo",
+  "Installer l’application": "Tsɔ app la ɖo mɔ̃ ŋu",
 };
 
 export default GEJ;

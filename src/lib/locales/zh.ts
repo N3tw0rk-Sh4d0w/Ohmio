@@ -431,7 +431,6 @@ const ZH: Record<string, string> = {
   "Impossible de charger cette langue.": "无法加载该语言。",
   "Le pont diviseur de tension, en toute précision.": "分压器，精确到极致。",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "用精确分数计算 Vout，分析最坏情况容差，并找到符合 IEC 60063 标准的 R1/R2 组合——离线可用，支持电脑和手机。",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "界面、帮助和导出会立即适应您的选择。",
   "Ouvrir le calculateur": "打开计算器",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "可安装 · 离线运行 · 不发送任何数据",
   "Ce que fait Ohmio": "Ohmio 能做什么",
@@ -452,6 +451,10 @@ const ZH: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "您的选择会保存在此设备上。",
   "Prêt à calculer ?": "准备开始计算了吗？",
   "Retour à l’accueil": "返回首页",
+  "Démo interactive": "交互演示",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "拖动 R1、R2 和容差：所有结果立即重新计算。",
+  "Ouvrir avec ces valeurs": "使用这些数值打开",
+  "Installer l’application": "安装应用",
 };
 
 export default ZH;

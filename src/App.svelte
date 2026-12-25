@@ -3,7 +3,7 @@
   import { appState, type ThemePref } from './lib/appState.svelte';
   import CalculatorApp from './lib/components/CalculatorApp.svelte';
   import Landing from './lib/components/Landing.svelte';
-  import { htmlLang, i18nState, t } from './lib/i18n.svelte';
+  import { hasSavedLocale, htmlLang, i18nState, t } from './lib/i18n.svelte';
   import { pageFromLocation, pathForPage, type Page } from './lib/route';
 
   function readStorage(key: string): string | null {
@@ -32,6 +32,13 @@
     return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   }
 
+  function initialHasSavedLocale(): boolean {
+    if (typeof window === 'undefined') return false;
+    return (
+      hasSavedLocale(readStorage('ohmio-locale')) || hasSavedLocale(readStorage('diviseur-locale'))
+    );
+  }
+
   if (typeof window !== 'undefined') {
     const savedTheme = readStorage('ohmio-theme') ?? readStorage('diviseur-theme');
     if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') {
@@ -41,6 +48,29 @@
 
   let page = $state<Page>(initialPage());
   let resolvedTheme = $state<'light' | 'dark'>(initialResolvedTheme());
+  let showLanguagePicker = $state(!initialHasSavedLocale());
+  let lastLocale = i18nState.locale;
+
+  function confirmLocaleChoice(): void {
+    writeStorage('ohmio-locale', i18nState.locale);
+    showLanguagePicker = false;
+  }
+
+  function openAppWithDemo(values: {
+    vcc: string;
+    r1: string;
+    r2: string;
+    tol: string;
+  }): void {
+    appState.vcc = values.vcc;
+    appState.calc.r1 = values.r1;
+    appState.calc.r2 = values.r2;
+    appState.calc.tolR1 = values.tol;
+    appState.calc.tolR2 = values.tol;
+    appState.calc.tolVcc = '0';
+    appState.tab = 'calc';
+    navigate('app');
+  }
 
   function navigate(next: Page): void {
     if (next === page) return;
@@ -76,7 +106,12 @@
 
   $effect(() => {
     if (typeof window === 'undefined') return;
-    writeStorage('ohmio-locale', i18nState.locale);
+    const locale = i18nState.locale;
+    if (locale !== lastLocale) {
+      lastLocale = locale;
+      showLanguagePicker = false;
+    }
+    writeStorage('ohmio-locale', locale);
     document.documentElement.lang = htmlLang();
     document.title = t('Ohmio — Calculateur exact de pont diviseur');
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
@@ -114,7 +149,14 @@
 </script>
 
 {#if page === 'home'}
-  <Landing onopen={openApp} {resolvedTheme} ontoggletheme={toggleTheme} />
+  <Landing
+    onopen={openApp}
+    onopenwith={openAppWithDemo}
+    {showLanguagePicker}
+    onlocaleconfirmed={confirmLocaleChoice}
+    {resolvedTheme}
+    ontoggletheme={toggleTheme}
+  />
 {:else}
   <CalculatorApp onhome={openHome} {resolvedTheme} ontoggletheme={toggleTheme} />
 {/if}

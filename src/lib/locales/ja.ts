@@ -431,7 +431,6 @@ const JA: Record<string, string> = {
   "Impossible de charger cette langue.": "この言語を読み込めません。",
   "Le pont diviseur de tension, en toute précision.": "電圧分圧器を、高い精度で。",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "正確な分数で Vout を計算し、最悪ケースの許容差を確認し、IEC 60063 標準の R1/R2 ペアを見つけます — オフライン、PC・モバイル対応。",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "インターフェース、ヘルプ、エクスポートは選択した言語にすぐ対応します。",
   "Ouvrir le calculateur": "計算機を開く",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "インストール可能 · オフライン動作 · データ送信なし",
   "Ce que fait Ohmio": "Ohmio でできること",
@@ -452,6 +451,10 @@ const JA: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "選択した言語はこの端末に保存されます。",
   "Prêt à calculer ?": "計算を始めますか？",
   "Retour à l’accueil": "ホームに戻る",
+  "Démo interactive": "インタラクティブデモ",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "R1、R2、許容差を動かすと、すべて即座に再計算されます。",
+  "Ouvrir avec ces valeurs": "この値で開く",
+  "Installer l’application": "アプリをインストール",
 };
 
 export default JA;

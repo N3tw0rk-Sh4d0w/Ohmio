@@ -39,9 +39,17 @@ Deux façons de travailler :
 ## 2. Prise en main de l'interface
 
 À l'ouverture, Ohmio affiche sa **page d'accueil** (`/`) : elle présente l'utilité de
-l'application, ses fonctions principales et le sélecteur des **14 langues**. La langue par défaut
-est l'**anglais** ; le choix effectué sur cette page est mémorisé et s'applique immédiatement à
-toute l'application. Le bouton **Ouvrir le calculateur** mène à `/app` ; un clic sur le logo
+l'application, ses fonctions principales et une **démo interactive** branchée sur le vrai moteur
+de calcul. Déplacez les curseurs R1, R2 et tolérance (± 0 à 10 %), changez la tension VCC ou
+choisissez un préréglage (5 V → 3,3 V, 12 V → 3,3 V, 9 V → 3,3 V, 5 V → 2,5 V) : le schéma, Vout
+en fraction exacte et la plage pire cas se mettent à jour instantanément. Le bouton **Ouvrir avec
+ces valeurs** transfère la source, les résistances et la tolérance dans le calculateur (`/app`).
+
+La langue par défaut est l'**anglais**. Au tout premier passage, le sélecteur des **14 langues**
+est affiché en tête de la page d'accueil ; dès qu'un choix est fait (ou si une langue a déjà été
+enregistrée sur cet appareil), il n'est plus redemandé. La langue reste modifiable à tout moment
+par le bouton compact de la barre supérieure (carré à deux lettres), disponible sur l'accueil comme
+dans le calculateur. Le bouton **Ouvrir le calculateur** mène à `/app` ; un clic sur le logo
 **Ohmio** dans le calculateur ramène à l'accueil. Un lien de partage `#s=…` ouvre directement le
 calculateur.
 
@@ -287,9 +295,11 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   (`Français`, `English`, `Español`, `Deutsch`, `Português (Brasil)`, `Italiano`, `简体中文`,
   `日本語`, `한국어`, `Русский`, `हिन्दी`, `Fɔngbè`, `Yorùbá`, `Mina`). La langue change
   immédiatement l'interface, les aides, les erreurs et les
-  exports. Au premier lancement, l'anglais est utilisé par défaut ; la langue se choisit sur la
-  page d'accueil ou dans le menu de la barre supérieure. Le choix est ensuite conservé sur
-  l'appareil et voyage dans le lien de partage.
+  exports. Au premier lancement, l'anglais est utilisé par défaut et le sélecteur complet des
+  langues est proposé une seule fois en tête de la page d'accueil ; ensuite, seule la barre
+  supérieure permet d'en changer. Le choix est conservé sur l'appareil (y compris une fois
+  l'application installée), n'est plus redemandé aux visites suivantes et voyage dans le lien de
+  partage.
 - **Nombres et dates** : les décimales utilisent la virgule en français, espagnol, allemand,
   portugais, italien, russe, fon et mina (`3,30508 V`), le point en anglais, chinois, japonais,
   coréen, hindi et yoruba (`3.30508 V`). Les dates de l'historique et des exports suivent la
@@ -499,7 +509,9 @@ deux lettres de la barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`, `IT`, `ZH`, 
 `HI`, `FO`, `YO`, `MI`) pour ouvrir le
 menu et choisir la langue par son nom natif. Toute l'interface, les aides, les messages d'erreur,
 les dates, les nombres et les exports CSV suivent la langue choisie. Le choix est mémorisé et
-inclus dans le lien de partage ; au premier lancement, la langue du navigateur est utilisée.
+inclus dans le lien de partage ; au premier lancement, l'anglais est utilisé par défaut et le
+sélecteur complet n'est proposé qu'une fois, puis la langue se change à tout moment via le menu
+de la barre supérieure.
 
 **Peut-on installer Ohmio sur Android sans télécharger d'APK ?**
 Oui. Ohmio est une **PWA** : une fois la page ouverte en **HTTPS** (ou sur `localhost`) dans

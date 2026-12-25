@@ -431,7 +431,6 @@ const YO: Record<string, string> = {
   "Impossible de charger cette langue.": "Kò lè gbé èdè yìí wọ́lẹ̀.",
   "Le pont diviseur de tension, en toute précision.": "Àpínpín foliteji, pẹ̀lú ìṣe déédéé kíkún.",
   "Calculez Vout en fractions exactes, explorez les tolérances pire cas et trouvez les couples R1/R2 normalisés CEI 60063 — hors-ligne, sur PC et mobile.": "Ṣírò Vout pẹ̀lú àwọn ìpín gangan, ṣàyẹ̀wò àwọn ìfaradà ipò tó burú jù, kí o sì rí àwọn ẹgbẹ́ R1/R2 boṣewa CEI 60063 — láìsí íńtánẹ́ẹ̀tì, lórí PC àti fónù.",
-  "L’interface, les aides et les exports s’adaptent immédiatement à votre choix.": "Ojú-ìwé, àwọn ìrànlọ́wọ́ àti àwọn ìfá jade ń yípadà lẹ́sẹ̀kẹsẹ̀ sí ìyàn rẹ.",
   "Ouvrir le calculateur": "Ṣí calculator náà",
   "Installable · fonctionne hors-ligne · aucune donnée envoyée": "Ó lè fi sórí ẹ̀rọ · ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì · kò fi dátà rán",
   "Ce que fait Ohmio": "Ohun tí Ohmio ń ṣe",
@@ -452,6 +451,10 @@ const YO: Record<string, string> = {
   "Votre choix est mémorisé sur cet appareil.": "A ó máa rántí ìyàn rẹ lórí ẹ̀rọ yìí.",
   "Prêt à calculer ?": "Ṣé o ti ṣetán láti ṣírò?",
   "Retour à l’accueil": "Padà sí ojú-ìwé àkọ́kọ́",
+  "Démo interactive": "Àṣefihàn ìbáraẹnisọ̀rọ̀",
+  "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Gbé R1, R2 àti àwọn ìfaradà: gbogbo rẹ̀ ń ṣe ìṣirò lẹ́sẹ̀kẹsẹ̀.",
+  "Ouvrir avec ces valeurs": "Ṣí pẹ̀lú àwọn iye wọ̀nyí",
+  "Installer l’application": "Fi ohun èlò náà sórí ẹ̀rọ",
 };
 
 export default YO;
