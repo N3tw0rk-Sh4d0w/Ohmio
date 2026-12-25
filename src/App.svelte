@@ -56,22 +56,6 @@
     showLanguageOnboarding = false;
   }
 
-  function openAppWithDemo(values: {
-    vcc: string;
-    r1: string;
-    r2: string;
-    tol: string;
-  }): void {
-    appState.vcc = values.vcc;
-    appState.calc.r1 = values.r1;
-    appState.calc.r2 = values.r2;
-    appState.calc.tolR1 = values.tol;
-    appState.calc.tolR2 = values.tol;
-    appState.calc.tolVcc = '0';
-    appState.tab = 'calc';
-    navigate('app');
-  }
-
   function navigate(next: Page): void {
     if (next === page) return;
     try {
@@ -154,7 +138,6 @@
 {:else if page === 'home'}
   <Landing
     onopen={openApp}
-    onopenwith={openAppWithDemo}
     {resolvedTheme}
     ontoggletheme={toggleTheme}
   />

@@ -3,28 +3,19 @@
   import { displayNumber, displaySI } from '../format';
   import { localizeDecimal, t } from '../i18n.svelte';
   import { detectInstallPlatform, installState, triggerInstall } from '../install.svelte';
-  import { makeRational, toNumber, ZERO } from '../rational';
-  import { getSeriesValues } from '../series';
+  import { makeRational, toNumber } from '../rational';
   import InstallModal from './InstallModal.svelte';
   import LanguageMenu from './LanguageMenu.svelte';
   import Logo from './Logo.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
 
-  interface DemoValues {
-    vcc: string;
-    r1: string;
-    r2: string;
-    tol: string;
-  }
-
   interface Props {
     onopen: () => void;
-    onopenwith: (values: DemoValues) => void;
     resolvedTheme: 'light' | 'dark';
     ontoggletheme: () => void;
   }
 
-  let { onopen, onopenwith, resolvedTheme, ontoggletheme }: Props = $props();
+  let { onopen, resolvedTheme, ontoggletheme }: Props = $props();
 
   let installModalOpen = $state(false);
   const installPlatform = detectInstallPlatform();
@@ -42,93 +33,45 @@
     onopen();
   }
 
-  const R_VALUES = getSeriesValues('E24').filter((value) => value.ohms >= 1000 && value.ohms <= 100000);
+  // Aperçu statique : exemple 5 V → 3,3 V (R1 = 2 kΩ, R2 = 3,9 kΩ, ± 5 %).
+  // Aucun contrôle interactif sur la landing : les curseurs restent dans le calculateur.
+  const vccExample = makeRational(50n, 10n);
+  const r1Example = makeRational(2000n, 1n);
+  const r2Example = makeRational(3900n, 1n);
+  const toleranceExample = makeRational(5n, 1n);
 
-  function indexOfR(ohms: number): number {
-    return Math.max(
-      0,
-      R_VALUES.findIndex((value) => value.ohms === ohms),
-    );
-  }
-
-  function toKiloInput(ohms: number): string {
-    return `${localizeDecimal(String(ohms / 1000))}k`;
-  }
-
-  const PRESETS = [
-    { vcc: 50, vccText: '5', targetText: '3.3', r1: 2000, r2: 3900 },
-    { vcc: 120, vccText: '12', targetText: '3.3', r1: 18000, r2: 6800 },
-    { vcc: 90, vccText: '9', targetText: '3.3', r1: 7500, r2: 4300 },
-    { vcc: 50, vccText: '5', targetText: '2.5', r1: 10000, r2: 10000 },
-  ];
-  const VCC_OPTIONS = [33, 50, 90, 120, 240] as const;
-
-  let vccTenths = $state(50);
-  let r1Index = $state(indexOfR(2000));
-  let r2Index = $state(indexOfR(3900));
-  let tolPct = $state(5);
-
-  const r1Value = $derived(R_VALUES[r1Index]);
-  const r2Value = $derived(R_VALUES[r2Index]);
-  const r1Rational = $derived(makeRational(r1Value.milli, 1000n));
-  const r2Rational = $derived(makeRational(r2Value.milli, 1000n));
-  const vccRational = $derived(makeRational(BigInt(vccTenths), 10n));
-  const toleranceRational = $derived(makeRational(BigInt(tolPct), 1n));
-
-  const result = $derived.by(() =>
+  const exampleResult = $derived.by(() =>
     calculateDivider({
-      vcc: vccRational,
-      r1: r1Rational,
-      r2: r2Rational,
+      vcc: vccExample,
+      r1: r1Example,
+      r2: r2Example,
       rload: null,
-      tolR1Pct: toleranceRational,
-      tolR2Pct: toleranceRational,
-      tolVccPct: ZERO,
+      tolR1Pct: toleranceExample,
+      tolR2Pct: toleranceExample,
+      tolVccPct: makeRational(0n, 1n),
     }),
   );
 
-  const vccLabel = $derived(displaySI(vccRational, 'V', 3));
-  const r1Label = $derived(displaySI(r1Rational, 'Ω', 3));
-  const r2Label = $derived(displaySI(r2Rational, 'Ω', 3));
-  const voutLabel = $derived(displaySI(result.vout, 'V', 6));
-  const voutMinLabel = $derived(displaySI(result.voutMin, 'V', 4));
-  const voutMaxLabel = $derived(displaySI(result.voutMax, 'V', 4));
-  const exactFraction = $derived(`${result.vout.n}/${result.vout.d} V`);
-  const toleranceHalfLabel = $derived(displayNumber(toNumber(result.toleranceHalfPct), 2));
+  const vccLabel = $derived(displaySI(vccExample, 'V', 3));
+  const r1Label = $derived(displaySI(r1Example, 'Ω', 3));
+  const r2Label = $derived(displaySI(r2Example, 'Ω', 3));
+  const voutLabel = $derived(displaySI(exampleResult.vout, 'V', 6));
+  const voutMinLabel = $derived(displaySI(exampleResult.voutMin, 'V', 4));
+  const voutMaxLabel = $derived(displaySI(exampleResult.voutMax, 'V', 4));
+  const exactFraction = $derived(`${exampleResult.vout.n}/${exampleResult.vout.d} V`);
+  const toleranceHalfLabel = $derived(displayNumber(toNumber(exampleResult.toleranceHalfPct), 2));
 
+  const vccValue = $derived(toNumber(vccExample));
   const voutPct = $derived(
-    Math.max(0, Math.min(100, (toNumber(result.vout) / toNumber(vccRational)) * 100)),
+    Math.max(0, Math.min(100, (toNumber(exampleResult.vout) / vccValue) * 100)),
   );
   const rangeStartPct = $derived(
-    Math.max(0, Math.min(100, (toNumber(result.voutMin) / toNumber(vccRational)) * 100)),
+    Math.max(0, Math.min(100, (toNumber(exampleResult.voutMin) / vccValue) * 100)),
   );
   const rangeEndPct = $derived(
-    Math.max(0, Math.min(100, (toNumber(result.voutMax) / toNumber(vccRational)) * 100)),
+    Math.max(0, Math.min(100, (toNumber(exampleResult.voutMax) / vccValue) * 100)),
   );
   const rangeWidthPct = $derived(Math.max(0.8, rangeEndPct - rangeStartPct));
-
-  const activePreset = $derived(
-    PRESETS.findIndex(
-      (preset) =>
-        preset.vcc === vccTenths && preset.r1 === r1Value.ohms && preset.r2 === r2Value.ohms,
-    ),
-  );
-
-  function applyPreset(preset: (typeof PRESETS)[number]): void {
-    vccTenths = preset.vcc;
-    r1Index = indexOfR(preset.r1);
-    r2Index = indexOfR(preset.r2);
-  }
-
-  function openWithDemo(event: MouseEvent): void {
-    event.preventDefault();
-    onopenwith({
-      vcc: localizeDecimal(String(vccTenths / 10)),
-      r1: toKiloInput(r1Value.ohms),
-      r2: toKiloInput(r2Value.ohms),
-      tol: String(tolPct),
-    });
-  }
 
   const FEATURES = [
     {
@@ -256,36 +199,32 @@
         </p>
       </div>
 
-      <div class="demo-shell">
-        <div class="demo-head">
-          <div class="demo-title-wrap">
-            <span class="demo-live-dot" aria-hidden="true"></span>
-            <h3 id="demo-title">{t('Démo interactive')}</h3>
+      <aside class="preview-shell" aria-label={t('Exemple')}>
+        <div class="preview-head">
+          <div class="preview-title-wrap">
+            <span class="preview-mark" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="15" height="15">
+                <path
+                  d="M4 15.5V9.5M10 15.5V4.5M16 15.5v-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <h3 id="preview-title">{t('Exemple')}</h3>
           </div>
-          <span class="demo-badge">E24 · ± {tolPct} %</span>
+          <span class="preview-badge">E24 · ± {localizeDecimal('5')} %</span>
         </div>
 
-        <div class="demo-presets" role="group" aria-label={t('Démo interactive')}>
-          {#each PRESETS as preset, index (`${preset.vcc}-${preset.r1}-${preset.r2}`)}
-            <button
-              type="button"
-              class="demo-preset"
-              class:active={activePreset === index}
-              aria-pressed={activePreset === index}
-              onclick={() => applyPreset(preset)}
-            >
-              {localizeDecimal(preset.vccText)} V → {localizeDecimal(preset.targetText)} V
-            </button>
-          {/each}
-        </div>
-
-        <div class="demo-stage">
-          <div class="demo-schematic">
+        <div class="preview-stage">
+          <div class="preview-schematic">
             <svg
-              class="demo-diagram"
+              class="preview-diagram"
               viewBox="0 0 250 242"
               role="img"
-              aria-label={`${t('Démo interactive')} — ${voutLabel}`}
+              aria-label={`${t('Pont diviseur · exact & hors-ligne')} — ${voutLabel}`}
             >
               <line class="wire" x1="78" y1="22" x2="78" y2="46" />
               <circle class="term" cx="78" cy="19" r="3.5" />
@@ -315,108 +254,41 @@
             </svg>
           </div>
 
-          <div class="demo-readout">
-            <div class="demo-readout-head">
-              <span class="demo-vout-label">{t('Vout nominale')}</span>
-              <span class="demo-tol-badge">
+          <div class="preview-readout">
+            <div class="preview-readout-head">
+              <span class="preview-vout-label">{t('Vout nominale')}</span>
+              <span class="preview-tol-badge">
                 {t('± {value} % pire cas', { value: toleranceHalfLabel })}
               </span>
             </div>
-            <strong class="demo-vout">{voutLabel}</strong>
-            <span class="demo-fraction">= {exactFraction}</span>
-            <div class="demo-meter" aria-hidden="true">
-              <div class="demo-meter-track">
-                <div class="demo-meter-fill" style={`width: ${voutPct.toFixed(1)}%`}></div>
+            <strong class="preview-vout">{voutLabel}</strong>
+            <span class="preview-fraction">= {exactFraction}</span>
+            <div class="preview-meter" aria-hidden="true">
+              <div class="preview-meter-track">
+                <div class="preview-meter-fill" style={`width: ${voutPct.toFixed(1)}%`}></div>
                 <div
-                  class="demo-meter-range"
+                  class="preview-meter-range"
                   style={`left: ${rangeStartPct.toFixed(1)}%; width: ${rangeWidthPct.toFixed(1)}%`}
                 ></div>
               </div>
-              <div class="demo-meter-scale"><span>0 V</span><span>{vccLabel}</span></div>
+              <div class="preview-meter-scale">
+                <span>0 V</span>
+                <span>{vccLabel}</span>
+              </div>
             </div>
-            <p class="demo-range">
+            <p class="preview-range">
               {t('plage {min} – {max}', { min: voutMinLabel, max: voutMaxLabel })}
             </p>
           </div>
         </div>
 
-        <div class="demo-controls">
-          <div class="demo-vcc-row">
-            <span class="demo-control-label">VCC</span>
-            <div class="demo-vcc-options" role="group" aria-label="VCC">
-              {#each VCC_OPTIONS as option (option)}
-                <button
-                  type="button"
-                  class="demo-vcc-btn"
-                  class:active={vccTenths === option}
-                  aria-pressed={vccTenths === option}
-                  onclick={() => (vccTenths = option)}
-                >
-                  {localizeDecimal(String(option / 10))} V
-                </button>
-              {/each}
-            </div>
-          </div>
-
-          <label class="demo-slider-row">
-            <span class="demo-control-label">R1</span>
-            <input
-              type="range"
-              min="0"
-              max={R_VALUES.length - 1}
-              step="1"
-              bind:value={r1Index}
-              aria-label="R1"
-            />
-            <output>{r1Label}</output>
-          </label>
-
-          <label class="demo-slider-row">
-            <span class="demo-control-label">R2</span>
-            <input
-              type="range"
-              min="0"
-              max={R_VALUES.length - 1}
-              step="1"
-              bind:value={r2Index}
-              aria-label="R2"
-            />
-            <output>{r2Label}</output>
-          </label>
-
-          <label class="demo-slider-row">
-            <span class="demo-control-label">± %</span>
-            <input
-              type="range"
-              min="0"
-              max="10"
-              step="1"
-              bind:value={tolPct}
-              aria-label={t('Tolérances')}
-            />
-            <output>± {tolPct} %</output>
-          </label>
-        </div>
-
-        <div class="demo-foot">
-          <p class="demo-hint">
-            {t('Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.')}
+        <div class="preview-foot">
+          <p class="preview-params">
+            {vccLabel} → {voutLabel} · R1 {r1Label} · R2 {r2Label} · ± {localizeDecimal('5')} %
           </p>
-          <a class="btn btn-primary demo-cta" href="/app" onclick={openWithDemo}>
-            {t('Ouvrir avec ces valeurs')}
-            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
-              <path
-                d="M4 10h11M11 5.5 15.5 10 11 14.5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </a>
+          <code class="preview-formula">Vout = VCC × R2 / (R1 + R2)</code>
         </div>
-      </div>
+      </aside>
     </section>
 
     <section class="landing-features" aria-labelledby="landing-features-title">
@@ -513,13 +385,13 @@
     gap: 30px;
   }
 
-  /* ---------- Héro et démo interactive ---------- */
+  /* ---------- Héro et aperçu statique ---------- */
 
   .landing-hero {
     display: grid;
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-    align-items: start;
-    gap: 32px;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: 34px;
     padding: 6px 0 2px;
   }
 
@@ -587,17 +459,17 @@
     flex: 0 0 auto;
   }
 
-  .demo-shell {
+  .preview-shell {
     position: relative;
     min-width: 0;
     border: 1px solid var(--border);
     border-radius: 24px;
-    background: var(--surface);
+    background: var(--hero-grad), var(--surface);
     box-shadow: var(--shadow);
     overflow: hidden;
   }
 
-  .demo-head {
+  .preview-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -607,41 +479,32 @@
     background: color-mix(in srgb, var(--surface-2) 72%, transparent);
   }
 
-  .demo-title-wrap {
+  .preview-title-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
   }
 
-  .demo-title-wrap h3 {
+  .preview-mark {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .preview-title-wrap h3 {
     margin: 0;
     font-size: 12.5px;
     font-weight: 750;
     letter-spacing: -0.01em;
   }
 
-  .demo-live-dot {
-    flex: 0 0 auto;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--good);
-    box-shadow: 0 0 0 4px var(--good-soft);
-    animation: demoPulse 2.2s ease-in-out infinite;
-  }
-
-  @keyframes demoPulse {
-    0%,
-    100% {
-      box-shadow: 0 0 0 3px var(--good-soft);
-    }
-    50% {
-      box-shadow: 0 0 0 5px var(--good-soft);
-    }
-  }
-
-  .demo-badge {
+  .preview-badge {
     flex: 0 0 auto;
     padding: 4px 8px;
     border: 1px solid var(--border);
@@ -655,56 +518,15 @@
     white-space: nowrap;
   }
 
-  .demo-presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 12px 16px 0;
-  }
-
-  .demo-preset {
-    padding: 6px 10px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--text-soft);
-    font-size: 11px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition:
-      border-color 0.14s ease,
-      background 0.14s ease,
-      color 0.14s ease,
-      transform 0.14s ease;
-  }
-
-  .demo-preset:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    transform: translateY(-1px);
-  }
-
-  .demo-preset:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-
-  .demo-preset.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .demo-stage {
+  .preview-stage {
     display: grid;
     grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
     align-items: center;
     gap: 12px;
-    padding: 12px 16px 6px;
+    padding: 16px;
   }
 
-  .demo-schematic {
+  .preview-schematic {
     min-width: 0;
     display: grid;
     place-items: center;
@@ -714,7 +536,7 @@
     background: var(--hero-grad), var(--surface-2);
   }
 
-  .demo-diagram {
+  .preview-diagram {
     width: 100%;
     max-width: 220px;
     height: auto;
@@ -779,14 +601,14 @@
     font-weight: 800;
   }
 
-  .demo-readout {
+  .preview-readout {
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
 
-  .demo-readout-head {
+  .preview-readout-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -794,7 +616,7 @@
     gap: 4px 8px;
   }
 
-  .demo-vout-label {
+  .preview-vout-label {
     color: var(--muted);
     font-size: 9.5px;
     font-weight: 800;
@@ -802,7 +624,7 @@
     text-transform: uppercase;
   }
 
-  .demo-tol-badge {
+  .preview-tol-badge {
     padding: 3px 7px;
     border-radius: 999px;
     background: var(--warn-soft);
@@ -813,54 +635,50 @@
     white-space: nowrap;
   }
 
-  .demo-vout {
+  .preview-vout {
     font-size: clamp(1.65rem, 2.5vw, 2.15rem);
     line-height: 1.08;
     letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
   }
 
-  .demo-fraction {
+  .preview-fraction {
     color: var(--muted);
     font-size: 10.5px;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
   }
 
-  .demo-meter {
+  .preview-meter {
     margin-top: 9px;
   }
 
-  .demo-meter-track {
+  .preview-meter-track {
     position: relative;
     height: 8px;
     border-radius: 999px;
     background: var(--surface-3);
   }
 
-  .demo-meter-fill {
+  .preview-meter-fill {
     position: absolute;
     top: 0;
     bottom: 0;
     left: 0;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transition: width 130ms ease;
   }
 
-  .demo-meter-range {
+  .preview-meter-range {
     position: absolute;
     top: -2px;
     bottom: -2px;
     border: 1px solid var(--warn);
     border-radius: 999px;
     background: color-mix(in srgb, var(--warn) 20%, transparent);
-    transition:
-      left 130ms ease,
-      width 130ms ease;
   }
 
-  .demo-meter-scale {
+  .preview-meter-scale {
     display: flex;
     justify-content: space-between;
     margin-top: 4px;
@@ -869,7 +687,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .demo-range {
+  .preview-range {
     margin: 5px 0 0;
     color: var(--text-soft);
     font-size: 10.5px;
@@ -877,121 +695,35 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .demo-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 6px;
-    padding: 11px 16px 12px;
-    border-top: 1px solid var(--border);
-    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
-  }
-
-  .demo-vcc-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .demo-control-label {
-    flex: 0 0 42px;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .demo-vcc-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    min-width: 0;
-  }
-
-  .demo-vcc-btn {
-    padding: 5px 8px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text-soft);
-    font-size: 11px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition:
-      border-color 0.14s ease,
-      background 0.14s ease,
-      color 0.14s ease;
-  }
-
-  .demo-vcc-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .demo-vcc-btn:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-
-  .demo-vcc-btn.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .demo-slider-row {
-    display: grid;
-    grid-template-columns: 42px minmax(0, 1fr) 62px;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-  }
-
-  .demo-slider-row input[type='range'] {
-    width: 100%;
-    height: 22px;
-    margin: 0;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
-  .demo-slider-row output {
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 750;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .demo-foot {
+  .preview-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px 14px;
-    padding: 0 16px 15px;
+    gap: 8px 14px;
+    padding: 11px 16px 13px;
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
   }
 
-  .demo-hint {
+  .preview-params {
     margin: 0;
-    max-width: 255px;
-    color: var(--muted);
+    color: var(--text-soft);
     font-size: 10.5px;
+    font-weight: 650;
     line-height: 1.4;
+    font-variant-numeric: tabular-nums;
   }
 
-  .demo-cta {
-    min-height: 40px;
-    padding: 0 13px;
-    border-radius: 11px;
-    font-size: 12px;
-    text-decoration: none;
+  .preview-formula {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--muted);
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    font-size: 10px;
     white-space: nowrap;
-    gap: 6px;
   }
 
   /* ---------- Fonctionnalités ---------- */
@@ -1123,7 +855,7 @@
       max-width: 680px;
     }
 
-    .demo-shell {
+    .preview-shell {
       width: 100%;
       max-width: 640px;
     }
@@ -1166,59 +898,30 @@
       max-width: none;
     }
 
-    .demo-head {
+    .preview-head {
       padding: 11px 13px;
     }
 
-    .demo-presets {
-      padding: 10px 13px 0;
-    }
-
-    .demo-stage {
+    .preview-stage {
       grid-template-columns: 1fr;
       gap: 8px;
-      padding: 10px 13px 5px;
+      padding: 11px 13px 8px;
     }
 
-    .demo-schematic {
+    .preview-schematic {
       padding: 6px;
     }
 
-    .demo-diagram {
+    .preview-diagram {
       max-width: 196px;
     }
 
-    .demo-readout {
+    .preview-readout {
       padding: 0 4px 3px;
     }
 
-    .demo-controls {
-      padding: 10px 13px 11px;
-    }
-
-    .demo-slider-row {
-      grid-template-columns: 38px minmax(0, 1fr) 58px;
-      gap: 7px;
-    }
-
-    .demo-vcc-row {
-      gap: 6px;
-    }
-
-    .demo-control-label {
-      flex-basis: 38px;
-    }
-
-    .demo-foot {
-      padding: 0 13px 13px;
-    }
-
-    .demo-hint {
-      max-width: none;
-    }
-
-    .demo-cta {
-      width: 100%;
+    .preview-foot {
+      padding: 10px 13px 12px;
     }
 
     .landing-feature-grid {
@@ -1235,14 +938,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .demo-live-dot {
-      animation: none;
-    }
-
-    .demo-meter-fill,
-    .demo-meter-range,
-    .demo-preset,
-    .demo-vcc-btn,
     .landing-feature,
     .landing-feature-icon {
       transition: none;

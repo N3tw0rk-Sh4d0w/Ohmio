@@ -18,10 +18,11 @@ les séries normalisées CEI 60063.
   (anglais présélectionné, bouton Continuer) précède la page d'accueil ; ensuite le menu compact
   des barres supérieures permet de changer de langue à tout moment, la préférence est mémorisée,
   et les nombres/dates/CSV sont localisés avec la langue incluse dans le lien de partage.
-- **Page d'accueil** : `/` présente l'utilité et les fonctionnalités d'Ohmio et embarque une
-  **démo interactive** (VCC, R1/R2 en série E24, tolérance, Vout exact en fraction, plage pire cas)
-  dont les valeurs s'ouvrent directement dans le calculateur ; `/app` ouvre le calculateur. Les
-  liens de partage `#s=…` ouvrent directement le calculateur.
+- **Page d'accueil** : `/` présente l'utilité et les fonctionnalités d'Ohmio avec un **aperçu
+  statique** de pont diviseur (exemple 5 V → 3,30508 V, R1 = 2 kΩ, R2 = 3,9 kΩ, ± 5 %) — schéma,
+  Vout exact en fraction (195/59 V) et plage pire cas — sans aucun contrôle interactif : les
+  curseurs et la saisie restent dans le calculateur ; `/app` ouvre le calculateur. Les liens de
+  partage `#s=…` ouvrent directement le calculateur.
 - **Dépôt GitHub** : <https://github.com/N3tw0rk-Sh4d0w/Ohmio>.
 
 ## Sommaire
@@ -90,13 +91,14 @@ les meilleures paires de résistances normalisées **R1 / R2** :
   **écran d'accueil de langue** plein écran (anglais présélectionné, 14 langues, bouton
   Continuer) précède toute autre page, y compris un accès direct à `/app` ou à un lien `#s=…` ;
   la préférence n'est enregistrée qu'après le clic sur Continuer. Vient ensuite la page d'accueil
-  (`/`) qui explique l'utilité d'Ohmio, résume ses fonctionnalités et propose une **démo
-  interactive** utilisant le vrai moteur de calcul : source VCC (3,3 V à 24 V), curseurs R1/R2
-  sur les valeurs E24, curseur de tolérance (± 0 à 10 %), schéma animé, Vout nominal en fraction
-  exacte, plage pire cas et bouton **Ouvrir avec ces valeurs** qui préremplit le calculateur. Le
-  bouton **Ouvrir le calculateur** mène à `/app`, tandis que le logo Ohmio ramène à l'accueil. Le
-  routage est géré côté client (`src/lib/route.ts`) avec repli SPA côté hébergement ; les liens
-  `#s=…` ouvrent directement le calculateur, et la configuration partagée est chargée aussitôt.
+  (`/`) qui explique l'utilité d'Ohmio, résume ses fonctionnalités et affiche un **aperçu
+  statique** de pont diviseur : exemple 5 V → 3,30508 V avec R1 = 2 kΩ et R2 = 3,9 kΩ (± 5 %),
+  schéma, Vout nominal en fraction exacte (`195/59 V`) et plage pire cas (3,191–3,415 V). Aucun
+  curseur ni champ de saisie sur la page d'accueil : toute la manipulation se fait dans le
+  calculateur, accessible par le bouton **Ouvrir le calculateur** (`/app`), tandis que le logo
+  Ohmio ramène à l'accueil. Le routage est géré côté client (`src/lib/route.ts`) avec repli SPA
+  côté hébergement ; les liens `#s=…` ouvrent directement le calculateur, et la configuration
+  partagée est chargée aussitôt.
 - **Interface multilingue (14 langues)** : **Français**, **English**, **Español**, **Deutsch**,
   **Português (Brasil)**, **Italiano**, **简体中文**, **日本語**, **한국어**, **Русский**,
   **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue se choisit dans l'écran d'accueil du
@@ -298,9 +300,10 @@ npm run build
 npm run preview   # contrôle local sur http://localhost:4173/
 ```
 
-Le build doit se terminer sans erreur et créer `dist/index.html`, `dist/manifest.webmanifest`,
-`dist/sw.js`, `dist/workbox-*.js` et les assets hachés dans `dist/assets/` (y compris les
-dictionnaires de langue).
+Le build doit se terminer sans erreur et créer `dist/index.html`, `dist/_redirects`,
+`dist/manifest.webmanifest`, `dist/sw.js`, `dist/workbox-*.js` et les assets hachés dans
+`dist/assets/` (y compris les dictionnaires de langue). `dist/_redirects` est utile au repli SPA
+de Cloudflare Pages ; Cloudflare Workers utilise déjà `not_found_handling` dans `wrangler.jsonc`.
 
 #### 2. Choisir un hébergement statique (HTTPS automatique)
 
@@ -316,11 +319,23 @@ dictionnaires de langue).
   `workers.dev` appartient à Cloudflare : il n'est pas possible de créer un Worker à l'adresse
   exacte `https://ohmio.workers.dev` sans posséder le domaine `workers.dev`. On garde donc l'URL
   workers.dev ou on rattache un domaine personnalisé (voir plus bas).
-- **Cloudflare Pages, Netlify ou Vercel** : importer le dépôt GitHub dans la console du
-  fournisseur, choisir le preset Vite / Svelte, indiquer la commande de build `npm run build`,
-  le dossier de sortie `dist` et une version de Node ≥ 20.19 (Node 22.12 recommandé). Chaque
-  `git push` sur `main` redéploie automatiquement le site ; un certificat HTTPS est fourni et
-  renouvelé sans configuration.
+- **Cloudflare Pages (URL courte gratuite recommandée)** : dans la console Cloudflare →
+  **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, sélectionner le dépôt
+  `N3tw0rk-Sh4d0w/Ohmio`, nommer le projet **`ohmio`**, commande de build `npm run build`,
+  dossier de sortie `dist` (variable d'environnement facultative `NODE_VERSION=22`). Le site est
+  alors publié sur **<https://ohmio.pages.dev>**, bien plus court que l'URL `workers.dev`, et
+  chaque `git push` sur `main` redéploie automatiquement le site. Le fichier `public/_redirects`
+  (`/* /index.html 200`) est copié dans `dist/` et assure le repli SPA de Pages pour `/app` et les
+  liens partagés. En ligne de commande après `wrangler login` :
+  `npx wrangler pages project create ohmio --production-branch main` puis
+  `npx wrangler pages deploy dist --project-name ohmio`. La disponibilité du sous-domaine
+  `ohmio.pages.dev` dépend des projets Pages existants (aucun enregistrement actif au moment de la
+  rédaction) ; en cas de collision, choisir un autre nom de projet (`ohmio-app`, etc.).
+- **Netlify ou Vercel** : importer le dépôt GitHub dans la console du fournisseur, choisir le
+  preset Vite / Svelte, indiquer la commande de build `npm run build`, le dossier de sortie
+  `dist` et une version de Node ≥ 20.19 (Node 22.12 recommandé). Chaque `git push` sur `main`
+  redéploie automatiquement le site ; un certificat HTTPS est fourni et renouvelé sans
+  configuration.
 - **Netlify Drop (test rapide, sans lier le dépôt)** : après `npm run build`, glisser le dossier
   `dist/` sur <https://app.netlify.com/drop>. Une URL HTTPS est disponible immédiatement ; on
   peut ensuite connecter le dépôt pour les mises à jour automatiques.
@@ -342,8 +357,10 @@ exception pour les tests locaux).
 #### 3. Partager et vérifier avec les utilisateurs
 
 Envoyer l'URL HTTPS publique (éventuellement un QR code ou un lien de partage `#s=…`). Pour
-Ohmio, l'adresse de l'hébergement Cloudflare Workers est
-<https://ohmio.nelsonlevide0.workers.dev> (attention : `https://ohmio.workers.dev` n'existe pas).
+Ohmio, l'adresse actuelle est <https://ohmio.nelsonlevide0.workers.dev> (Cloudflare Workers) ; la
+cible courte gratuite, une fois le projet Cloudflare Pages `ohmio` créé, est
+<https://ohmio.pages.dev>. Dans tous les cas, `https://ohmio.workers.dev` n'existe pas et
+`ohmio.pages.dev` n'est actif qu'après la création du projet Pages.
 Chaque utilisateur ouvre Ohmio dans son navigateur, choisit sa langue sur l'écran d'accueil du
 premier lancement, puis peut l'installer depuis le bouton **Installer l'application** ou :
 
@@ -413,7 +430,7 @@ src/
                               ThemeToggle, code couleur
 tests/                        tests Vitest du cœur de calcul, des catalogues i18n, du routage
                               et de la détection de plateforme d'installation
-public/                       favicon et icônes PWA
+public/                       favicon, icônes PWA et _redirects (repli SPA Cloudflare Pages)
 ```
 
 ## Licence

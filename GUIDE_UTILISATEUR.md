@@ -39,11 +39,11 @@ Deux façons de travailler :
 ## 2. Prise en main de l'interface
 
 À l'ouverture, Ohmio affiche sa **page d'accueil** (`/`) : elle présente l'utilité de
-l'application, ses fonctions principales et une **démo interactive** branchée sur le vrai moteur
-de calcul. Déplacez les curseurs R1, R2 et tolérance (± 0 à 10 %), changez la tension VCC ou
-choisissez un préréglage (5 V → 3,3 V, 12 V → 3,3 V, 9 V → 3,3 V, 5 V → 2,5 V) : le schéma, Vout
-en fraction exacte et la plage pire cas se mettent à jour instantanément. Le bouton **Ouvrir avec
-ces valeurs** transfère la source, les résistances et la tolérance dans le calculateur (`/app`).
+l'application, ses fonctions principales et un **aperçu statique** de pont diviseur (exemple
+5 V → 3,30508 V, R1 = 2 kΩ, R2 = 3,9 kΩ, ± 5 %). Le schéma, Vout en fraction exacte (`195/59 V`)
+et la plage pire cas (3,191–3,415 V) sont affichés à titre d'exemple ; il n'y a ni curseur ni
+champ de saisie sur cette page. Toute la saisie se fait dans le calculateur, ouvert par le bouton
+**Ouvrir le calculateur** (`/app`).
 
 La langue par défaut est l'**anglais**. Au **tout premier lancement** (aucune langue enregistrée
 sur l'appareil), Ohmio commence par un **écran d'accueil de langue** plein écran : l'anglais y est
