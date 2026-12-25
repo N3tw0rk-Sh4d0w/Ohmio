@@ -455,6 +455,10 @@ const HI: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "R1, R2 और सहनशीलता खिसकाएँ: सब कुछ तुरंत दोबारा गणना होता है।",
   "Ouvrir avec ces valeurs": "इन मानों के साथ खोलें",
   "Installer l’application": "ऐप इंस्टॉल करें",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Ohmio को इंस्टॉल करें और ऑफ़लाइन भी इसे ऐप की तरह इस्तेमाल करें।",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "iPhone / iPad: शेयर → \"होम स्क्रीन में जोड़ें\"।",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Android: मेनू ⋮ → \"ऐप इंस्टॉल करें\" या \"होम स्क्रीन में जोड़ें\"।",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "कंप्यूटर: एड्रेस बार में इंस्टॉल आइकन (Chrome / Edge)।",
 };
 
 export default HI;

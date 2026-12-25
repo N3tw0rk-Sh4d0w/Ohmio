@@ -455,6 +455,10 @@ const ZH: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "拖动 R1、R2 和容差：所有结果立即重新计算。",
   "Ouvrir avec ces valeurs": "使用这些数值打开",
   "Installer l’application": "安装应用",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "安装 Ohmio，像应用一样使用，离线也能用。",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "iPhone / iPad：分享 →“添加到主屏幕”。",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Android：菜单 ⋮ →“安装应用”或“添加到主屏幕”。",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "电脑：点击地址栏中的安装图标（Chrome / Edge）。",
 };
 
 export default ZH;

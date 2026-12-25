@@ -45,13 +45,17 @@ choisissez un préréglage (5 V → 3,3 V, 12 V → 3,3 V, 9 V → 3,3 V, 5 V �
 en fraction exacte et la plage pire cas se mettent à jour instantanément. Le bouton **Ouvrir avec
 ces valeurs** transfère la source, les résistances et la tolérance dans le calculateur (`/app`).
 
-La langue par défaut est l'**anglais**. Au tout premier passage, le sélecteur des **14 langues**
-est affiché en tête de la page d'accueil ; dès qu'un choix est fait (ou si une langue a déjà été
-enregistrée sur cet appareil), il n'est plus redemandé. La langue reste modifiable à tout moment
-par le bouton compact de la barre supérieure (carré à deux lettres), disponible sur l'accueil comme
-dans le calculateur. Le bouton **Ouvrir le calculateur** mène à `/app` ; un clic sur le logo
-**Ohmio** dans le calculateur ramène à l'accueil. Un lien de partage `#s=…` ouvre directement le
-calculateur.
+La langue par défaut est l'**anglais**. Au **tout premier lancement** (aucune langue enregistrée
+sur l'appareil), Ohmio commence par un **écran d'accueil de langue** plein écran : l'anglais y est
+présélectionné, les **14 langues** sont proposées en grille, et le bouton **Suivant** (Next en
+anglais) doit être cliqué pour continuer. La préférence n'est enregistrée qu'à ce moment-là : si
+vous rechargez la page avant de valider, l'écran de langue est de nouveau affiché. Une fois
+validé, la page d'accueil s'affiche et l'écran de langue ne réapparaît plus aux visites suivantes.
+Ce sas s'applique aussi à un accès direct à `/app` ou à un lien de partage `#s=…`. La langue reste
+modifiable à tout moment par le bouton compact de la barre supérieure (carré à deux lettres),
+disponible sur l'accueil comme dans le calculateur. Le bouton **Ouvrir le calculateur** mène à
+`/app` ; un clic sur le logo **Ohmio** dans le calculateur ramène à l'accueil. Un lien de partage
+`#s=…` ouvre directement le calculateur.
 
 Dans le calculateur, la barre supérieure contient :
 
@@ -67,8 +71,9 @@ Dans le calculateur, la barre supérieure contient :
 - **Langue** : le bouton à deux lettres de la barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`,
   `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`, `FO`, `YO`, `MI`) ouvre un menu listant les **14 langues** disponibles en
   noms natifs. La sélection change toute l'interface : aides, erreurs, dates, nombres et
-  exports. L'anglais est la langue par défaut ; le choix peut se faire dès la page d'accueil ou
-  dans ce menu, puis est mémorisé localement (`ohmio-locale`) et voyage dans le lien de partage.
+  exports. L'anglais est la langue par défaut ; le choix peut se faire dès l'écran d'accueil de
+  langue du premier lancement ou dans ce menu, puis est mémorisé localement (`ohmio-locale`) et
+  voyage dans le lien de partage.
 - **Thème** (soleil / lune) : bascule entre thème clair et thème sombre. Le thème suit par défaut
   la préférence du système ; le choix manuel est mémorisé.
 
@@ -219,7 +224,9 @@ d'œil ce qui est utilisé, même volet replié.
 ### 4.3 Schéma animé
 
 Le schéma SVG représente VCC, R1, le point de sortie Vout, R2, la masse et, si une charge est
-saisie, la branche Rload. Il affiche en direct :
+saisie, la branche Rload. Chaque résistance est reliée au circuit par des liaisons verticales
+explicites et épaissies (R1 → nœud Vout → R2) : le raccord de R2 reste bien visible, y compris sur
+un écran de téléphone. Il affiche en direct :
 
 - les valeurs de VCC, R1, R2, Rload et Vout ;
 - les tensions aux bornes **ΔV R1** et **ΔV R2** ;
@@ -295,11 +302,12 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   (`Français`, `English`, `Español`, `Deutsch`, `Português (Brasil)`, `Italiano`, `简体中文`,
   `日本語`, `한국어`, `Русский`, `हिन्दी`, `Fɔngbè`, `Yorùbá`, `Mina`). La langue change
   immédiatement l'interface, les aides, les erreurs et les
-  exports. Au premier lancement, l'anglais est utilisé par défaut et le sélecteur complet des
-  langues est proposé une seule fois en tête de la page d'accueil ; ensuite, seule la barre
-  supérieure permet d'en changer. Le choix est conservé sur l'appareil (y compris une fois
-  l'application installée), n'est plus redemandé aux visites suivantes et voyage dans le lien de
-  partage.
+  exports. Au premier lancement, l'anglais est utilisé par défaut et un **écran d'accueil de
+  langue** plein écran présente les 14 langues (anglais présélectionné) avec un bouton
+  **Suivant / Continuer** ; la langue n'est enregistrée qu'après ce clic et l'écran ne réapparaît
+  plus ensuite. Seule la barre supérieure permet alors d'en changer. Le choix est conservé sur
+  l'appareil (y compris une fois l'application installée), n'est plus redemandé aux visites
+  suivantes et voyage dans le lien de partage.
 - **Nombres et dates** : les décimales utilisent la virgule en français, espagnol, allemand,
   portugais, italien, russe, fon et mina (`3,30508 V`), le point en anglais, chinois, japonais,
   coréen, hindi et yoruba (`3.30508 V`). Les dates de l'historique et des exports suivent la
@@ -322,9 +330,12 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
 
 ### 5.5 Installation PWA et hors-ligne
 
+- Sur la page d'accueil, le bouton **Installer l'application** reste visible tant qu'Ohmio n'est
+  pas lancé en mode application installée. Il ouvre l'invitation native du navigateur si elle est
+  disponible ; sinon il affiche un guide selon la plateforme (iOS, Android ou ordinateur).
 - Sur ordinateur (Chrome/Edge) : icône d'installation dans la barre d'adresse.
-- Sur mobile : menu du navigateur → **Ajouter à l'écran d'accueil** (iOS Safari) ou **Installer
-  **Ohmio** (Android Chrome).
+- Sur iPhone / iPad (Safari) : bouton Partager → **Sur l'écran d'accueil**.
+- Sur Android (Chrome) : menu ⋮ → **Installer l'application** ou **Ajouter à l'écran d'accueil**.
 - Après le premier chargement, Ohmio fonctionne sans connexion. Les mises à jour sont
   installées automatiquement à la visite suivante.
 - Le service worker nécessite HTTPS (ou `localhost` pour les tests). Sur un simple serveur HTTP
@@ -334,6 +345,11 @@ compte. Le lien contient tout l'état dans son fragment `#s=…` ; rien n'est en
   directement par le navigateur (Chrome/Edge sur PC, Chrome sur Android, Safari sur iOS). Sur
   Android, il faut donc une URL **HTTPS** (ou `localhost`) ; une fois sur cette adresse, choisir
   « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+- **Adresse à ouvrir sur le téléphone** : l'URL publique de l'hébergement Cloudflare Workers est
+  **<https://ohmio.nelsonlevide0.workers.dev>**. L'adresse `https://ohmio.workers.dev` ne
+  fonctionne pas (ce domaine appartient à Cloudflare et aucun site n'y est publié) ; si le site
+  ne s'ouvre pas sur mobile, vérifiez d'abord que vous avez bien saisi l'URL complète avec
+  `nelsonlevide0`.
 - Pour rendre Ohmio public et l'utiliser à plusieurs, déployez le contenu de `dist/` sur un
   hébergement statique **HTTPS** (Cloudflare Workers ou Pages, Netlify, Vercel, GitHub Pages ou
   hébergement classique) puis partagez l'URL. Chaque utilisateur garde ses propres préférences et son
@@ -504,20 +520,28 @@ sont prises en compte à la prochaine visite.
 
 **Ohmio est-il disponible dans d'autres langues ?**
 Oui, en **14 langues** : français, anglais, espagnol, allemand, portugais du Brésil, italien,
-chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et mina. Cliquez sur le bouton à
-deux lettres de la barre supérieure (`FR`, `EN`, `ES`, `DE`, `PT`, `IT`, `ZH`, `JA`, `KO`, `RU`,
-`HI`, `FO`, `YO`, `MI`) pour ouvrir le
-menu et choisir la langue par son nom natif. Toute l'interface, les aides, les messages d'erreur,
-les dates, les nombres et les exports CSV suivent la langue choisie. Le choix est mémorisé et
-inclus dans le lien de partage ; au premier lancement, l'anglais est utilisé par défaut et le
-sélecteur complet n'est proposé qu'une fois, puis la langue se change à tout moment via le menu
-de la barre supérieure.
+chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et mina. Au tout premier
+lancement, un écran d'accueil dédié propose ces 14 langues (anglais présélectionné) avant
+d'ouvrir la page d'accueil ; après le clic sur **Suivant**, le choix est mémorisé et cet écran ne
+revient plus. Ensuite, cliquez sur le bouton à deux lettres de la barre supérieure (`FR`, `EN`,
+`ES`, `DE`, `PT`, `IT`, `ZH`, `JA`, `KO`, `RU`, `HI`, `FO`, `YO`, `MI`) pour ouvrir le menu et
+choisir la langue par son nom natif. Toute l'interface, les aides, les messages d'erreur, les
+dates, les nombres et les exports CSV suivent la langue choisie. Le choix est inclus dans le lien
+de partage.
+
+**Pourquoi le site ne s'ouvre-t-il pas sur mon téléphone ?**
+Vérifiez l'adresse saisie : l'URL publique est **https://ohmio.nelsonlevide0.workers.dev**.
+L'adresse `https://ohmio.workers.dev` n'existe pas et renvoie une erreur de DNS. Il faut aussi
+une connexion HTTPS (normale sur cette URL) pour que l'installation PWA et le mode hors-ligne
+soient autorisés.
 
 **Peut-on installer Ohmio sur Android sans télécharger d'APK ?**
 Oui. Ohmio est une **PWA** : une fois la page ouverte en **HTTPS** (ou sur `localhost`) dans
-Chrome Android, utilisez le menu « Installer l'application » ou « Ajouter à l'écran d'accueil ».
-Le navigateur crée l'icône et met l'application en cache pour un usage hors-ligne. Il n'y a ni
-`.apk` à installer ni magasin d'applications à traverser ; sur PC, Chrome/Edge proposent de même
+Chrome Android, utilisez le bouton **Installer l'application** de la page d'accueil ou le menu
+« Installer l'application » / « Ajouter à l'écran d'accueil ». Sur iPhone / iPad, passez par
+Safari → Partager → « Sur l'écran d'accueil » (le bouton Installer affiche ce guide). Le navigateur
+crée l'icône et met l'application en cache pour un usage hors-ligne. Il n'y a ni `.apk` à
+installer ni magasin d'applications à traverser ; sur PC, Chrome/Edge proposent de même
 l'installation depuis la barre d'adresse.
 
 **Pourquoi ma valeur n'est-elle pas prise en compte dans le code couleur ?**

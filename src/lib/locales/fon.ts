@@ -455,6 +455,10 @@ const FON: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Súnsún R1, R2 kpo tolérances lɛ kpo: nǔ lɛ bi ɖé akɔnta ɖé ɖó enumake.",
   "Ouvrir avec ces valeurs": "Hùn kpodo valeurs e lɛ é kpo",
   "Installer l’application": "Sɔ application ɔ ɖo mɔ̃ ŋu",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Sɔ Ohmio ɖo mɔ̃ towe ŋu bo nɔ yí ɖó application ɖɔhun, hors-ligne jí hã.",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "iPhone / iPad jí: Partage → « Sur l’écran d’accueil ».",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Android jí: menu ⋮ → « Installer l’application » alo « Ajouter à l’écran d’accueil ».",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "Ordinateur jí: icône installation tɔn ɖó barre d’adresse mɛ (Chrome / Edge).",
 };
 
 export default FON;

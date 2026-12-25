@@ -1,19 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { fly } from 'svelte/transition';
   import { calculateDivider } from '../divider';
   import { displayNumber, displaySI } from '../format';
-  import {
-    i18nState,
-    LOCALES,
-    LOCALE_META,
-    localizeDecimal,
-    setLocale,
-    t,
-    type Locale,
-  } from '../i18n.svelte';
+  import { localizeDecimal, t } from '../i18n.svelte';
+  import { detectInstallPlatform, installState, triggerInstall } from '../install.svelte';
   import { makeRational, toNumber, ZERO } from '../rational';
   import { getSeriesValues } from '../series';
+  import InstallModal from './InstallModal.svelte';
   import LanguageMenu from './LanguageMenu.svelte';
   import Logo from './Logo.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
@@ -28,74 +20,21 @@
   interface Props {
     onopen: () => void;
     onopenwith: (values: DemoValues) => void;
-    showLanguagePicker: boolean;
-    onlocaleconfirmed: () => void;
     resolvedTheme: 'light' | 'dark';
     ontoggletheme: () => void;
   }
 
-  let {
-    onopen,
-    onopenwith,
-    showLanguagePicker,
-    onlocaleconfirmed,
-    resolvedTheme,
-    ontoggletheme,
-  }: Props = $props();
+  let { onopen, onopenwith, resolvedTheme, ontoggletheme }: Props = $props();
 
-  interface InstallPromptEvent extends Event {
-    prompt(): Promise<void>;
-    userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
-  }
-
-  let installPrompt = $state<InstallPromptEvent | null>(null);
-
-  onMount(() => {
-    const onBeforeInstall = (event: Event): void => {
-      event.preventDefault();
-      installPrompt = event as InstallPromptEvent;
-    };
-    const onInstalled = (): void => {
-      installPrompt = null;
-    };
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  });
+  let installModalOpen = $state(false);
+  const installPlatform = detectInstallPlatform();
 
   async function installApp(): Promise<void> {
-    const prompt = installPrompt;
-    if (!prompt) return;
-    await prompt.prompt();
-    try {
-      await prompt.userChoice;
-    } catch {
-      // invitation fermée : l'application reste installable depuis le navigateur
-    }
-    installPrompt = null;
-  }
-
-  let loading = $state<Locale | null>(null);
-  let failed = $state(false);
-
-  async function choose(locale: Locale, fromPicker = false): Promise<void> {
-    if (loading !== null) return;
-    if (locale === i18nState.locale) {
-      if (fromPicker) onlocaleconfirmed();
+    if (installState.prompt) {
+      await triggerInstall();
       return;
     }
-    loading = locale;
-    failed = false;
-    const ok = await setLocale(locale);
-    loading = null;
-    if (ok) {
-      if (fromPicker) onlocaleconfirmed();
-    } else {
-      failed = true;
-    }
+    installModalOpen = true;
   }
 
   function openApp(event: MouseEvent): void {
@@ -249,59 +188,6 @@
   </header>
 
   <main class="landing-main">
-    {#if showLanguagePicker}
-      <section
-        class="card landing-onboarding"
-        aria-labelledby="landing-lang-title"
-        transition:fly={{ y: -10, duration: 180 }}
-      >
-        <div class="landing-onboarding-head">
-          <span class="landing-step" aria-hidden="true">01</span>
-          <div>
-            <h2 id="landing-lang-title">{t('Choisir la langue')}</h2>
-            <p class="landing-lang-note">{t('Votre choix est mémorisé sur cet appareil.')}</p>
-          </div>
-        </div>
-        <div class="landing-lang-grid" role="group" aria-label={t('Choisir la langue')}>
-          {#each LOCALES as locale (locale)}
-            {@const meta = LOCALE_META[locale]}
-            <button
-              type="button"
-              class="landing-lang-option"
-              class:active={locale === i18nState.locale}
-              aria-pressed={locale === i18nState.locale}
-              disabled={loading !== null}
-              aria-busy={loading === locale}
-              onclick={() => choose(locale, true)}
-            >
-              <span class="landing-lang-name" lang={meta.htmlLang}>{meta.native}</span>
-              <span class="landing-lang-side" aria-hidden="true">
-                {#if loading === locale}
-                  <span class="landing-spinner"></span>
-                {:else if locale === i18nState.locale}
-                  <svg viewBox="0 0 20 20" width="15" height="15">
-                    <path
-                      d="M4.5 10.5 8.2 14l7.3-8"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                {:else}
-                  <span class="landing-lang-code">{meta.short}</span>
-                {/if}
-              </span>
-            </button>
-          {/each}
-        </div>
-        {#if failed}
-          <p class="lang-menu-error" role="alert">{t('Impossible de charger cette langue.')}</p>
-        {/if}
-      </section>
-    {/if}
-
     <section class="landing-hero">
       <div class="landing-hero-copy">
         <p class="eyebrow">{t('Pont diviseur · exact & hors-ligne')}</p>
@@ -325,7 +211,7 @@
               />
             </svg>
           </a>
-          {#if installPrompt}
+          {#if !installState.standalone}
             <button
               type="button"
               class="btn btn-ghost landing-install-btn"
@@ -600,6 +486,10 @@
   </footer>
 </div>
 
+{#if installModalOpen}
+  <InstallModal platform={installPlatform} onclose={() => (installModalOpen = false)} />
+{/if}
+
 <style>
   .landing-topbar {
     width: 100%;
@@ -621,138 +511,6 @@
     display: flex;
     flex-direction: column;
     gap: 30px;
-  }
-
-  /* ---------- Onboarding de langue (premier lancement) ---------- */
-
-  .landing-onboarding {
-    padding: 20px 22px 22px;
-    background: var(--hero-grad), var(--surface);
-  }
-
-  .landing-onboarding-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .landing-step {
-    flex: 0 0 auto;
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: 11px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .landing-onboarding h2 {
-    margin: 0;
-    font-size: 20px;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-  }
-
-  .landing-lang-note {
-    margin: 2px 0 0;
-    color: var(--muted);
-    font-size: 11.5px;
-    line-height: 1.4;
-  }
-
-  .landing-lang-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
-    gap: 7px;
-    margin-top: 15px;
-  }
-
-  .landing-lang-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 9px;
-    min-height: 40px;
-    padding: 6px 10px 6px 12px;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--surface-2);
-    color: var(--text-soft);
-    font-size: 12.5px;
-    font-weight: 650;
-    text-align: left;
-    cursor: pointer;
-    transition:
-      border-color 0.14s ease,
-      background 0.14s ease,
-      color 0.14s ease,
-      transform 0.14s ease;
-  }
-
-  .landing-lang-option:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
-    transform: translateY(-1px);
-  }
-
-  .landing-lang-option:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-
-  .landing-lang-option.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .landing-lang-option:disabled {
-    cursor: progress;
-    opacity: 0.72;
-  }
-
-  .landing-lang-name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .landing-lang-side {
-    flex: 0 0 auto;
-    width: 22px;
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-  }
-
-  .landing-lang-option.active .landing-lang-side {
-    color: var(--accent);
-  }
-
-  .landing-lang-code {
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    opacity: 0.75;
-  }
-
-  .landing-spinner {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid var(--border-strong);
-    border-top-color: var(--accent);
-    animation: landingSpin 0.7s linear infinite;
-  }
-
-  @keyframes landingSpin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 
   /* ---------- Héro et démo interactive ---------- */
@@ -966,7 +724,7 @@
 
   .wire {
     stroke: var(--wire);
-    stroke-width: 2.2;
+    stroke-width: 2.4;
     stroke-linecap: round;
     fill: none;
   }
@@ -995,7 +753,7 @@
 
   .ground {
     stroke: var(--wire);
-    stroke-width: 2.2;
+    stroke-width: 2.4;
     stroke-linecap: round;
   }
 
@@ -1385,26 +1143,6 @@
       gap: 22px;
     }
 
-    .landing-onboarding {
-      padding: 16px;
-    }
-
-    .landing-onboarding h2 {
-      font-size: 18px;
-    }
-
-    .landing-lang-grid {
-      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .landing-lang-option {
-      min-height: 44px;
-      padding: 6px 9px 6px 11px;
-      font-size: 12px;
-    }
-
     .landing-hero {
       padding-top: 4px;
       gap: 20px;
@@ -1505,7 +1243,6 @@
     .demo-meter-range,
     .demo-preset,
     .demo-vcc-btn,
-    .landing-lang-option,
     .landing-feature,
     .landing-feature-icon {
       transition: none;

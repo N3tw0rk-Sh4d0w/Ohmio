@@ -455,6 +455,10 @@ const KO: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "R1, R2, 허용 오차를 움직이면 모든 결과가 즉시 다시 계산됩니다.",
   "Ouvrir avec ces valeurs": "이 값으로 열기",
   "Installer l’application": "앱 설치",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Ohmio를 설치하면 오프라인에서도 앱처럼 사용할 수 있습니다.",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "iPhone / iPad: 공유 → \"홈 화면에 추가\".",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Android: 메뉴 ⋮ → \"앱 설치\" 또는 \"홈 화면에 추가\".",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "컴퓨터: 주소 표시줄의 설치 아이콘(Chrome / Edge).",
 };
 
 export default KO;

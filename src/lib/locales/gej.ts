@@ -455,6 +455,10 @@ const GEJ: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Hé R1, R2 kple tolérances la: nu sia nu gbugbɔ akɔnta enumake.",
   "Ouvrir avec ces valeurs": "Ʋu kple valeurs siawo",
   "Installer l’application": "Tsɔ app la ɖo mɔ̃ ŋu",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Tsɔ Ohmio ɖo mɔ̃ ŋu be nàzãe abe app ene, le hors-ligne hã.",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "iPhone / iPad dzi: Partage → « Sur l’écran d’accueil ».",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Android dzi: menu ⋮ → « Installer l’application » alo « Ajouter à l’écran d’accueil ».",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "Ordinateur dzi: installation icône le barre d’adresse me (Chrome / Edge).",
 };
 
 export default GEJ;

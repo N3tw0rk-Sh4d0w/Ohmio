@@ -51,26 +51,33 @@
     <text class="label-tag" x="188" y="21" text-anchor="end">VCC</text>
     <text class="label-value" x="188" y="43" text-anchor="end">{vccText}</text>
 
-    <!-- R1 -->
+    <!-- R1 et R2 : boîtiers -->
     <rect class="resistor" x="196" y="84" width="28" height="80" rx="4" />
-    <line class="wire" x1="210" y1="164" x2="210" y2="236" />
+    <rect class="resistor" x="196" y="236" width="28" height="80" rx="4" />
+
+    <!-- Halo du nœud (sous les liaisons pour ne jamais masquer les fils) -->
+    {#if valid}
+      <circle class="node-pulse" cx="210" cy="200" r="9" />
+    {/if}
+
+    <!-- Liaison R1 → nœud → R2 : deux segments explicites, tracés au-dessus des boîtiers -->
+    <line class="wire wire-link" x1="210" y1="164" x2="210" y2="200" />
+    <line class="wire wire-link" x1="210" y1="200" x2="210" y2="236" />
+
     <text class="label-tag" x="181" y="104" text-anchor="end">R1</text>
     <text class="label-value" x="181" y="124" text-anchor="end">{r1Text}</text>
     <text class="label-small" x="181" y="142" text-anchor="end">ΔV {vr1Text}</text>
     <text class="label-current" x="238" y="127">I₁ = {currentTotalText}</text>
 
     <!-- Nœud de sortie -->
-    {#if valid}
-      <circle class="node-pulse" cx="210" cy="200" r="11" />
-    {/if}
+    <line class="wire" x1="210" y1="200" x2="381" y2="200" />
     <circle class="node" cx="210" cy="200" r="5" />
-    <line class="wire" x1="210" y1="200" x2="396" y2="200" />
-    <circle class="terminal" cx="407" cy="200" r="4.5" />
-    <text class="label-tag accent" x="426" y="187">Vout</text>
-    <text class="label-result" class:invalid={!valid} x="426" y="211">{voutText}</text>
+    <circle class="terminal" cx="392" cy="200" r="4.5" />
+    <circle class="terminal" cx="392" cy="200" r="4.5" />
+    <text class="label-tag accent" x="411" y="187">Vout</text>
+    <text class="label-result" class:invalid={!valid} x="411" y="211">{voutText}</text>
 
     <!-- R2 -->
-    <rect class="resistor" x="196" y="236" width="28" height="80" rx="4" />
     <line class="wire" x1="210" y1="316" x2="210" y2={hasLoad ? '330' : '326'} />
     <text class="label-tag" x="181" y="258" text-anchor="end">R2</text>
     <text class="label-value" x="181" y="278" text-anchor="end">{r2Text}</text>
@@ -134,9 +141,14 @@
 
   .wire {
     stroke: var(--wire);
-    stroke-width: 2.2;
+    stroke-width: 2.4;
     stroke-linecap: round;
     fill: none;
+  }
+
+  /* Segments qui relient physiquement R1 et R2 au nœud de sortie. */
+  .wire-link {
+    stroke-width: 2.8;
   }
 
   .resistor {
@@ -272,7 +284,7 @@
     }
 
     .label-result {
-      font-size: 22.5px;
+      font-size: 19.5px;
     }
   }
 

@@ -455,6 +455,10 @@ const IT: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Sposta R1, R2 e le tolleranze: tutto si ricalcola all’istante.",
   "Ouvrir avec ces valeurs": "Apri con questi valori",
   "Installer l’application": "Installa l’app",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Installa Ohmio per usarlo come un’app, anche offline.",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "Su iPhone / iPad: Condividi → “Aggiungi alla schermata Home”.",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Su Android: menu ⋮ → “Installa app” o “Aggiungi alla schermata Home”.",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "Su computer: icona di installazione nella barra degli indirizzi (Chrome / Edge).",
 };
 
 export default IT;

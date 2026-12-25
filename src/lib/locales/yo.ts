@@ -455,6 +455,10 @@ const YO: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Gbé R1, R2 àti àwọn ìfaradà: gbogbo rẹ̀ ń ṣe ìṣirò lẹ́sẹ̀kẹsẹ̀.",
   "Ouvrir avec ces valeurs": "Ṣí pẹ̀lú àwọn iye wọ̀nyí",
   "Installer l’application": "Fi ohun èlò náà sórí ẹ̀rọ",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Fi Ohmio sórí ẹ̀rọ rẹ láti lò ó bíi ápù, kódà láìsí íńtánẹ́ẹ̀tì.",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "Lórí iPhone / iPad: Pín → « Fi kun ojú-ìwé ilé ».",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Lórí Android: àkójọpọ̀ ⋮ → « Fi ápù sílẹ̀ » tàbí « Fi kun ojú-ìwé ilé ».",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "Lórí kọ̀mpútà: àmì fífisórí ẹ̀rọ nínú pẹpẹ àdírẹ́sì (Chrome / Edge).",
 };
 
 export default YO;

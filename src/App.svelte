@@ -3,6 +3,7 @@
   import { appState, type ThemePref } from './lib/appState.svelte';
   import CalculatorApp from './lib/components/CalculatorApp.svelte';
   import Landing from './lib/components/Landing.svelte';
+  import LanguageOnboarding from './lib/components/LanguageOnboarding.svelte';
   import { hasSavedLocale, htmlLang, i18nState, t } from './lib/i18n.svelte';
   import { pageFromLocation, pathForPage, type Page } from './lib/route';
 
@@ -48,12 +49,11 @@
 
   let page = $state<Page>(initialPage());
   let resolvedTheme = $state<'light' | 'dark'>(initialResolvedTheme());
-  let showLanguagePicker = $state(!initialHasSavedLocale());
-  let lastLocale = i18nState.locale;
+  let showLanguageOnboarding = $state(!initialHasSavedLocale());
 
   function confirmLocaleChoice(): void {
     writeStorage('ohmio-locale', i18nState.locale);
-    showLanguagePicker = false;
+    showLanguageOnboarding = false;
   }
 
   function openAppWithDemo(values: {
@@ -107,11 +107,8 @@
   $effect(() => {
     if (typeof window === 'undefined') return;
     const locale = i18nState.locale;
-    if (locale !== lastLocale) {
-      lastLocale = locale;
-      showLanguagePicker = false;
-    }
-    writeStorage('ohmio-locale', locale);
+    // La langue n'est enregistrée qu'après validation de l'écran d'accueil.
+    if (!showLanguageOnboarding) writeStorage('ohmio-locale', locale);
     document.documentElement.lang = htmlLang();
     document.title = t('Ohmio — Calculateur exact de pont diviseur');
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
@@ -148,12 +145,16 @@
   });
 </script>
 
-{#if page === 'home'}
+{#if showLanguageOnboarding}
+  <LanguageOnboarding
+    oncontinue={confirmLocaleChoice}
+    {resolvedTheme}
+    ontoggletheme={toggleTheme}
+  />
+{:else if page === 'home'}
   <Landing
     onopen={openApp}
     onopenwith={openAppWithDemo}
-    {showLanguagePicker}
-    onlocaleconfirmed={confirmLocaleChoice}
     {resolvedTheme}
     ontoggletheme={toggleTheme}
   />

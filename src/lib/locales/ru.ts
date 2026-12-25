@@ -455,6 +455,10 @@ const RU: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "Перемещайте R1, R2 и допуски — всё пересчитывается мгновенно.",
   "Ouvrir avec ces valeurs": "Открыть с этими значениями",
   "Installer l’application": "Установить приложение",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Установите Ohmio, чтобы пользоваться им как приложением, даже офлайн.",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "iPhone / iPad: «Поделиться» → «На экран „Домой“».",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Android: меню ⋮ → «Установить приложение» или «Добавить на главный экран».",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "Компьютер: значок установки в адресной строке (Chrome / Edge).",
 };
 
 export default RU;

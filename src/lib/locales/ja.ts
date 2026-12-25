@@ -455,6 +455,10 @@ const JA: Record<string, string> = {
   "Déplacez R1, R2 et les tolérances : tout se recalcule instantanément.": "R1、R2、許容差を動かすと、すべて即座に再計算されます。",
   "Ouvrir avec ces valeurs": "この値で開く",
   "Installer l’application": "アプリをインストール",
+  "Installez Ohmio pour l’utiliser comme une application, même hors-ligne.": "Ohmio をインストールすると、オフラインでもアプリのように使えます。",
+  "Sur iPhone / iPad : Partager → « Sur l’écran d’accueil ».": "iPhone / iPad：共有 →「ホーム画面に追加」。",
+  "Sur Android : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "Android：メニュー ⋮ →「アプリをインストール」または「ホーム画面に追加」。",
+  "Sur ordinateur : icône d’installation dans la barre d’adresse (Chrome / Edge).": "パソコン：アドレスバーのインストール アイコン（Chrome / Edge）。",
 };
 
 export default JA;

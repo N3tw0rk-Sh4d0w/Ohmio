@@ -9,14 +9,15 @@ les séries normalisées CEI 60063.
 
 - **Application** : interface Svelte 5 (runes) + TypeScript, sans parrainage ni serveur : tous les
   calculs restent dans le navigateur.
-- **Légèreté** : ~748 kB de JavaScript (~237 kB gzip, principal + 13 dictionnaires de langue) et ~52 kB de CSS (~9,9 kB gzip) au build ;
+- **Légèreté** : ~762 kB de JavaScript (~242 kB gzip, principal + 13 dictionnaires de langue) et ~54 kB de CSS (~10,3 kB gzip) au build ;
   les dictionnaires des 13 autres langues sont découpés en modules chargés à la demande.
-- **Fiabilité** : cœur de calcul en fractions exactes, 39 tests unitaires automatisés.
+- **Fiabilité** : cœur de calcul en fractions exactes, 41 tests unitaires automatisés.
 - **Multilingue** : interface complète en **14 langues** (français, anglais, espagnol, allemand,
   portugais du Brésil, italien, chinois simplifié, japonais, coréen, russe, hindi, fon, yoruba et
-  mina) avec l'anglais par défaut, choix de la langue proposé uniquement au premier passage sur
-  la page d'accueil, menu des langues dans les barres supérieures, préférence mémorisée,
-  nombres/dates/CSV localisés et langue incluse dans le lien de partage.
+  mina) avec l'anglais par défaut. Au tout premier lancement, un **écran d'accueil de langue**
+  (anglais présélectionné, bouton Continuer) précède la page d'accueil ; ensuite le menu compact
+  des barres supérieures permet de changer de langue à tout moment, la préférence est mémorisée,
+  et les nombres/dates/CSV sont localisés avec la langue incluse dans le lien de partage.
 - **Page d'accueil** : `/` présente l'utilité et les fonctionnalités d'Ohmio et embarque une
   **démo interactive** (VCC, R1/R2 en série E24, tolérance, Vout exact en fraction, plage pire cas)
   dont les valeurs s'ouvrent directement dans le calculateur ; `/app` ouvre le calculateur. Les
@@ -74,7 +75,9 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 - Puissances dissipées dans R1, R2 et la charge, puissance totale fournie, jauges de marge par
   rapport à la puissance nominale et alertes au-delà de 50 % (marge faible) et 100 %
   (surpuissance).
-- **Schéma SVG animé** mis à jour en direct : valeurs, tensions (ΔV) et courants ; points
+- **Schéma SVG animé** mis à jour en direct : valeurs, tensions (ΔV) et courants ; les liaisons
+  de R1 et R2 vers le nœud de sortie sont tracées en segments explicites et épaissis pour rester
+  lisibles sur mobile, avec libellé Vout repositionné pour ne jamais être tronqué ; points
   lumineux animés circulant du VCC vers la masse (branche de charge dédiée), désactivés si
   `prefers-reduced-motion`.
 - **Code couleur** 4 ou 5 anneaux des résistances R1 et R2 (valeurs hors code normalisé signalées).
@@ -83,23 +86,23 @@ les meilleures paires de résistances normalisées **R1 / R2** :
 
 ### 3. Confort, mobilité et PWA
 
-- **Page d'accueil et navigation** : la page d'accueil (`/`) explique l'utilité d'Ohmio, résume
-  ses fonctionnalités et propose une **démo interactive** utilisant le vrai moteur de calcul :
-  source VCC (3,3 V à 24 V), curseurs R1/R2 sur les valeurs E24, curseur de tolérance (± 0 à 10 %),
-  schéma animé, Vout nominal en fraction exacte, plage pire cas et bouton **Ouvrir avec ces
-  valeurs** qui préremplit le calculateur. Elle s'ouvre en **anglais** par défaut. Au premier
-  passage, le sélecteur des 14 langues est présenté en tête de page ; une fois un choix effectué
-  (ou dès qu'une préférence est déjà enregistrée), il n'est plus redemandé et la langue reste
-  modifiable via le menu compact de la barre supérieure. Le bouton **Ouvrir le calculateur** mène
-  à `/app`, tandis que le logo Ohmio ramène à l'accueil. Le routage est géré côté client
-  (`src/lib/route.ts`) avec repli SPA côté hébergement ; les liens `#s=…` ouvrent directement le
-  calculateur, et la configuration partagée est chargée aussitôt.
+- **Page d'accueil et navigation** : au tout premier lancement (aucune langue enregistrée), un
+  **écran d'accueil de langue** plein écran (anglais présélectionné, 14 langues, bouton
+  Continuer) précède toute autre page, y compris un accès direct à `/app` ou à un lien `#s=…` ;
+  la préférence n'est enregistrée qu'après le clic sur Continuer. Vient ensuite la page d'accueil
+  (`/`) qui explique l'utilité d'Ohmio, résume ses fonctionnalités et propose une **démo
+  interactive** utilisant le vrai moteur de calcul : source VCC (3,3 V à 24 V), curseurs R1/R2
+  sur les valeurs E24, curseur de tolérance (± 0 à 10 %), schéma animé, Vout nominal en fraction
+  exacte, plage pire cas et bouton **Ouvrir avec ces valeurs** qui préremplit le calculateur. Le
+  bouton **Ouvrir le calculateur** mène à `/app`, tandis que le logo Ohmio ramène à l'accueil. Le
+  routage est géré côté client (`src/lib/route.ts`) avec repli SPA côté hébergement ; les liens
+  `#s=…` ouvrent directement le calculateur, et la configuration partagée est chargée aussitôt.
 - **Interface multilingue (14 langues)** : **Français**, **English**, **Español**, **Deutsch**,
   **Português (Brasil)**, **Italiano**, **简体中文**, **日本語**, **한국어**, **Русский**,
-  **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue se choisit au premier passage sur la
-  page d'accueil ou à tout moment via le bouton de la barre supérieure, qui ouvre un menu
-  affichant les noms natifs ; la sélection est mémorisée localement (`ohmio-locale`) et le
-  sélecteur d'accueil disparaît définitivement.
+  **हिन्दी**, **Fɔngbè**, **Yorùbá**, **Mina**. La langue se choisit dans l'écran d'accueil du
+  premier lancement ou à tout moment via le bouton de la barre supérieure, qui ouvre un menu
+  affichant les noms natifs ; la sélection est mémorisée localement (`ohmio-locale`) après
+  validation et l'écran d'accueil de langue ne réapparaît plus.
   Textes, modales, messages d'erreur, titres CSV, dates et nombres suivent la langue active,
   avec mise à jour de l'attribut `<html lang>`, du titre et de la description de la page.
   Chaque dictionnaire est un module séparé dans `src/lib/locales/*.ts`, chargé à la demande ;
@@ -124,6 +127,12 @@ les meilleures paires de résistances normalisées **R1 / R2** :
   normalisées CEI 60063).
 - **PWA installable** : manifeste, icônes 192/512/maskable, service worker Workbox précachant
   Ohmio pour un fonctionnement hors-ligne avec mise à jour automatique.
+- **Installation guidée** : le bouton **Installer l'application** reste visible sur la page
+  d'accueil tant que l'application n'est pas lancée en mode standalone. Il déclenche l'invitation
+  native (`beforeinstallprompt`) quand le navigateur la propose, sinon il ouvre un guide adapté à
+  la plateforme (iOS Safari : Partager → « Sur l'écran d'accueil » ; Android Chrome : menu ⋮ →
+  « Installer l'application » ou « Ajouter à l'écran d'accueil » ; ordinateur : icône dans la
+  barre d'adresse).
 - Export **CSV** uniquement (calcul détaillé et synthèse), sans dépendance externe, avec
   en-têtes, séparateur et décimales adaptés à la langue active.
 
@@ -217,10 +226,11 @@ En résumé :
   virgule ou point. Suffixes : `p`, `n`, `µ/u`, `m`, `k/K`, `M`, `G`, `T`.
 - Validations : valeurs strictement positives, `Vout < VCC`, tolérances R1/R2 dans `[0, 100 %[`,
   tolérance VCC dans `[0, 100 %]`, `R min ≤ R max`.
-- 39 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
+- 41 tests unitaires couvrent l'arithmétique exacte, les notations d'ingénieur, le calcul
   (charge, Thévenin, puissances, pire cas, RSS), la simulation Monte-Carlo, la synthèse
   (contraintes, tri, doublons), les catalogues de traduction (14 langues, placeholders et
-  langue par défaut) ainsi que le routage accueil / calculateur et les liens de partage.
+  langue par défaut), le routage accueil / calculateur, les liens de partage et la détection de
+  plateforme d'installation PWA.
 
 ### Formules clés
 
@@ -250,7 +260,9 @@ En résumé :
   (page d'accueil) puis `/app` (calculateur), laisser le service worker s'installer puis
   recharger hors-ligne (onglet Réseau → Hors-ligne).
 - Installation : sur PC (Chrome/Edge), icône d'installation dans la barre d'adresse ; sur mobile
-  (Android/iOS), « Ajouter à l'écran d'accueil ». HTTPS est requis hors `localhost`.
+  (Android/iOS), « Installer l'application » ou « Ajouter à l'écran d'accueil ». Le bouton
+  **Installer l'application** de la page d'accueil déclenche l'invitation native si elle est
+  disponible, sinon affiche le mode opératoire de la plateforme. HTTPS est requis hors `localhost`.
 - Mise à jour automatique (`registerType: 'autoUpdate'`) : une nouvelle version est activée au
   prochain chargement.
 
@@ -329,19 +341,22 @@ exception pour les tests locaux).
 
 #### 3. Partager et vérifier avec les utilisateurs
 
-Envoyer l'URL HTTPS publique (éventuellement un QR code ou un lien de partage `#s=…`). Chaque
-utilisateur ouvre Ohmio dans son navigateur, choisit sa langue, puis peut l'installer :
+Envoyer l'URL HTTPS publique (éventuellement un QR code ou un lien de partage `#s=…`). Pour
+Ohmio, l'adresse de l'hébergement Cloudflare Workers est
+<https://ohmio.nelsonlevide0.workers.dev> (attention : `https://ohmio.workers.dev` n'existe pas).
+Chaque utilisateur ouvre Ohmio dans son navigateur, choisit sa langue sur l'écran d'accueil du
+premier lancement, puis peut l'installer depuis le bouton **Installer l'application** ou :
 
 - PC : Chrome/Edge → icône d'installation dans la barre d'adresse ;
 - Android : Chrome → « Installer l'application » ou « Ajouter à l'écran d'accueil » ;
 - iOS : Safari → Partager → « Sur l'écran d'accueil ».
 
 Aucun `.exe` ni `.apk` n'est à distribuer. Vérifier après déploiement : ouverture de l'URL en
-HTTPS sur mobile et PC, installation PWA, bascule de langue, rechargement hors-ligne (couper le
-réseau après la première visite), copie d'un lien de partage et export CSV. Les utilisateurs ont
-chacun leur historique et leurs préférences dans leur propre navigateur (clés `localStorage`
-`ohmio-*`) : aucune donnée n'est envoyée au serveur, il n'y a donc ni comptes ni base de données
-à gérer.
+HTTPS sur mobile et PC (vérifier qu'elle correspond bien à l'URL publique réelle), installation
+PWA, bascule de langue, rechargement hors-ligne (couper le réseau après la première visite),
+copie d'un lien de partage et export CSV. Les utilisateurs ont chacun leur historique et leurs
+préférences dans leur propre navigateur (clés `localStorage` `ohmio-*`) : aucune donnée n'est
+envoyée au serveur, il n'y a donc ni comptes ni base de données à gérer.
 
 #### 4. Mises à jour
 
@@ -392,9 +407,12 @@ src/
     export.ts                 export CSV localisé (calcul et synthèse)
     share.ts                  encodage/décodage du lien de partage
     appState.svelte.ts        état réactif partagé, historique local
+    install.svelte.ts         état d'installation PWA et détection de plateforme
     components/               Landing, CalculatorApp, onglets, Logo, schéma SVG, champs,
-                              modales, LanguageMenu, ThemeToggle, code couleur
-tests/                        tests Vitest du cœur de calcul, des catalogues i18n et du routage
+                              modales, LanguageMenu, LanguageOnboarding, InstallModal,
+                              ThemeToggle, code couleur
+tests/                        tests Vitest du cœur de calcul, des catalogues i18n, du routage
+                              et de la détection de plateforme d'installation
 public/                       favicon et icônes PWA
 ```
 
