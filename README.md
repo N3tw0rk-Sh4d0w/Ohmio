@@ -300,10 +300,11 @@ npm run build
 npm run preview   # contrôle local sur http://localhost:4173/
 ```
 
-Le build doit se terminer sans erreur et créer `dist/index.html`, `dist/_redirects`,
+Le build doit se terminer sans erreur et créer `dist/index.html`,
 `dist/manifest.webmanifest`, `dist/sw.js`, `dist/workbox-*.js` et les assets hachés dans
-`dist/assets/` (y compris les dictionnaires de langue). `dist/_redirects` est utile au repli SPA
-de Cloudflare Pages ; Cloudflare Workers utilise déjà `not_found_handling` dans `wrangler.jsonc`.
+`dist/assets/` (y compris les dictionnaires de langue). Le repli SPA est assuré par la
+configuration de l'hébergement : `not_found_handling` dans `wrangler.jsonc` pour Cloudflare
+Workers, et le repli automatique vers `/index.html` de Cloudflare Pages pour les routes inconnues.
 
 #### 2. Choisir un hébergement statique (HTTPS automatique)
 
@@ -324,9 +325,10 @@ de Cloudflare Pages ; Cloudflare Workers utilise déjà `not_found_handling` dan
   `N3tw0rk-Sh4d0w/Ohmio`, nommer le projet **`ohmio`**, commande de build `npm run build`,
   dossier de sortie `dist` (variable d'environnement facultative `NODE_VERSION=22`). Le site est
   alors publié sur **<https://ohmio.pages.dev>**, bien plus court que l'URL `workers.dev`, et
-  chaque `git push` sur `main` redéploie automatiquement le site. Le fichier `public/_redirects`
-  (`/* /index.html 200`) est copié dans `dist/` et assure le repli SPA de Pages pour `/app` et les
-  liens partagés. En ligne de commande après `wrangler login` :
+  chaque `git push` sur `main` redéploie automatiquement le site. Cloudflare Pages renvoie
+  automatiquement `/index.html` pour les routes inconnues (repli SPA), ce qui permet d'ouvrir
+  `/app` et les liens partagés sans fichier `_redirects` supplémentaire. En ligne de commande
+  après `wrangler login` :
   `npx wrangler pages project create ohmio --production-branch main` puis
   `npx wrangler pages deploy dist --project-name ohmio`. La disponibilité du sous-domaine
   `ohmio.pages.dev` dépend des projets Pages existants (aucun enregistrement actif au moment de la
@@ -430,7 +432,7 @@ src/
                               ThemeToggle, code couleur
 tests/                        tests Vitest du cœur de calcul, des catalogues i18n, du routage
                               et de la détection de plateforme d'installation
-public/                       favicon, icônes PWA et _redirects (repli SPA Cloudflare Pages)
+public/                       favicon et icônes PWA
 ```
 
 ## Licence
